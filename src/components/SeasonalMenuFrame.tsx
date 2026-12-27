@@ -693,53 +693,50 @@ const BREEZE_CLASSES = ['seasonal-breeze-a', 'seasonal-breeze-b', 'seasonal-bree
 
 function GarlandFoliageSegment({ uid, themeId }: { uid: string; themeId: ActiveSeasonalThemeId }) {
   if (themeId === 'new_year') {
-    const tufts = [28, 86, 144, 202, 260, 318, 376, 434, 492, 550];
+    const tufts = [34, 100, 166, 232, 298, 364, 430, 496, 562];
     return (
       <>
-        {/* Continuous evergreen base swag bed (seamless from x=0 to x=600) */}
+        {/* Delicate translucent evergreen veil (airy & refined) */}
         <path
-          d="M0 0 L600 0 L600 16 Q450 31 300 15 Q150 31 0 16 Z"
-          fill="rgba(7, 26, 17, 0.74)"
+          d="M0 0 L600 0 L600 10 Q450 20 300 10 Q150 20 0 10 Z"
+          fill="rgba(7, 26, 17, 0.28)"
         />
         {tufts.map((tx, i) => {
-          const swagY = 3 + Math.round(Math.sin((tx / 300) * Math.PI) * 9);
+          const swagY = 2 + Math.round(Math.sin((tx / 300) * Math.PI) * 6);
           return (
             <RealisticPineBough
               key={tx}
               uid={uid}
               x={tx}
               y={swagY}
-              angle={(i % 2 === 0 ? -9 : 9) + ((i % 3) - 1) * 3}
-              scale={0.94 + (i % 3) * 0.05}
+              angle={(i % 2 === 0 ? -8 : 8) + ((i % 3) - 1) * 2.5}
+              scale={0.74 + (i % 3) * 0.04}
               breezeClass={BREEZE_CLASSES[i % 3]}
             />
           );
         })}
 
-        {/* Natural pinecones tucked into evergreen boughs */}
-        <RealisticPinecone uid={uid} x={108} y={17} angle={-18} scale={0.78} />
-        <RealisticPinecone uid={uid} x={352} y={19} angle={16} scale={0.8} />
-        <RealisticPinecone uid={uid} x={562} y={17} angle={-15} scale={0.76} />
+        <RealisticPinecone uid={uid} x={112} y={14} angle={-16} scale={0.62} />
+        <RealisticPinecone uid={uid} x={352} y={15} angle={14} scale={0.64} />
+        <RealisticPinecone uid={uid} x={558} y={14} angle={-14} scale={0.6} />
 
-        {/* Draped golden light wire (seamless join at y=14) */}
+        {/* Fine draped golden fairy-light thread */}
         <path
-          d="M0 14 Q150 37 300 14 Q450 37 600 14"
+          d="M0 11 Q150 29 300 11 Q450 29 600 11"
           fill="none"
-          stroke="#E0BD72"
-          strokeWidth="1.25"
-          strokeOpacity="0.74"
+          stroke="#E4C47C"
+          strokeWidth="0.95"
+          strokeOpacity="0.72"
         />
 
-        {/* Glossy 3D ruby & champagne-gold baubles */}
-        <GlossyGlassBauble uid={uid} x={150} y={40} r={8.2} color="red" />
-        <GlossyGlassBauble uid={uid} x={300} y={30} r={7.2} color="gold" altSway />
-        <GlossyGlassBauble uid={uid} x={450} y={41} r={8.2} color="gold" />
-        <GlossyGlassBauble uid={uid} x={596} y={31} r={7.8} color="red" altSway />
+        {/* Petite glossy 3D baubles */}
+        <GlossyGlassBauble uid={uid} x={150} y={32} r={6.2} color="red" />
+        <GlossyGlassBauble uid={uid} x={300} y={24} r={5.4} color="gold" altSway />
+        <GlossyGlassBauble uid={uid} x={450} y={32} r={6.2} color="gold" />
 
-        {/* Glossy holly berry clusters */}
-        <GlossyHollyCluster uid={uid} x={58} y={15} />
-        <GlossyHollyCluster uid={uid} x={236} y={16} />
-        <GlossyHollyCluster uid={uid} x={522} y={16} />
+        <GlossyHollyCluster uid={uid} x={62} y={12} scale={0.72} />
+        <GlossyHollyCluster uid={uid} x={238} y={13} scale={0.72} />
+        <GlossyHollyCluster uid={uid} x={522} y={13} scale={0.72} />
       </>
     );
   }
@@ -747,90 +744,115 @@ function GarlandFoliageSegment({ uid, themeId }: { uid: string; themeId: ActiveS
   if (themeId === 'halloween') {
     return (
       <>
-        <g stroke="#C4B5FD" strokeOpacity="0.34" strokeWidth="0.9" fill="none">
-          <line x1="0" y1="0" x2="72" y2="20" />
-          <line x1="0" y1="0" x2="54" y2="42" />
-          <path d="M0 18 Q18 16 26 0" />
-          <path d="M0 32 Q32 28 46 0" />
+        {/* Delicate gossamer cobweb corner wisps */}
+        <g stroke="#D4C7FF" strokeOpacity="0.28" strokeWidth="0.7" fill="none">
+          <line x1="0" y1="0" x2="54" y2="15" />
+          <line x1="0" y1="0" x2="38" y2="30" />
+          <path d="M0 13 Q14 11 20 0" />
+          <path d="M0 24 Q24 20 34 0" />
         </g>
+        {/* Slender enchanted plum-obsidian vine */}
         <path
-          d="M0 10 Q150 28 300 11 Q450 28 600 10"
+          d="M0 7 Q150 21 300 8 Q450 21 600 7"
           fill="none"
-          stroke="#2E1D3B"
-          strokeWidth="3.6"
+          stroke="#3E2554"
+          strokeWidth="1.9"
           strokeLinecap="round"
+          strokeOpacity="0.82"
         />
-        {[72, 224, 374, 524].map((lx, idx) => (
+        <path
+          d="M0 9 Q150 23 300 10 Q450 23 600 9"
+          fill="none"
+          stroke="#D47D2E"
+          strokeWidth="0.75"
+          strokeOpacity="0.55"
+        />
+        {[82, 232, 384, 532].map((lx, idx) => (
           <VeinedMapleLeaf
             key={lx}
             uid={uid}
             x={lx}
-            y={idx % 2 === 0 ? 15 : 19}
-            angle={idx % 2 === 0 ? -22 : 20}
-            scale={0.78}
+            y={idx % 2 === 0 ? 13 : 16}
+            angle={idx % 2 === 0 ? -20 : 18}
+            scale={0.58}
             variant="halloween"
             breezeClass={BREEZE_CLASSES[idx % 3]}
           />
         ))}
-        <RealisticPumpkin uid={uid} x={152} y={27} scale={0.58} breezeClass="seasonal-breeze-a" />
-        <RealisticPumpkin uid={uid} x={452} y={27} scale={0.6} flip breezeClass="seasonal-breeze-b" />
-        <BatSilhouette x={300} y={31} scale={0.86} angle={-10} />
+        <BatSilhouette x={300} y={24} scale={0.68} angle={-8} />
+        <BatSilhouette x={510} y={20} scale={0.52} angle={10} />
       </>
     );
   }
 
   if (themeId === 'novruz') {
-    const blades = [36, 110, 184, 258, 332, 406, 480, 554];
+    const blades = [42, 118, 194, 270, 346, 422, 498, 566];
     return (
       <>
         <path
-          d="M0 7 Q150 24 300 9 Q450 24 600 7"
+          d="M0 5 Q150 18 300 6 Q450 18 600 5"
           fill="none"
           stroke={`url(#nvGrass-${uid})`}
-          strokeWidth="5.2"
+          strokeWidth="2.8"
           strokeLinecap="round"
+          strokeOpacity="0.88"
         />
         {blades.map((bx, i) => (
-          <g key={bx} transform={`translate(${bx} ${8 + (i % 2) * 4})`}>
+          <g key={bx} transform={`translate(${bx} ${6 + (i % 2) * 3})`}>
             <g className={BREEZE_CLASSES[i % 3]}>
-              <path d="M0 0 Q-10 13 -15 22" stroke={`url(#nvGrass-${uid})`} strokeWidth="2.0" strokeLinecap="round" fill="none" />
-              <path d="M0 0 Q0 15 2 25" stroke="#62CA85" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-              <path d="M0 0 Q10 13 15 21" stroke={`url(#nvGrass-${uid})`} strokeWidth="2.0" strokeLinecap="round" fill="none" />
+              <path d="M0 0 Q-7 9 -11 16" stroke={`url(#nvGrass-${uid})`} strokeWidth="1.35" strokeLinecap="round" fill="none" />
+              <path d="M0 0 Q0 11 1.5 18" stroke="#6BD48F" strokeWidth="1.25" strokeLinecap="round" fill="none" />
+              <path d="M0 0 Q7 9 11 15" stroke={`url(#nvGrass-${uid})`} strokeWidth="1.35" strokeLinecap="round" fill="none" />
             </g>
           </g>
         ))}
+        {/* Fine crimson silk thread */}
         <path
-          d="M0 11 Q150 29 300 12 Q450 29 600 11"
+          d="M0 8 Q150 22 300 9 Q450 22 600 8"
           fill="none"
           stroke={`url(#nvSilk-${uid})`}
-          strokeWidth="2.3"
-          strokeOpacity="0.88"
+          strokeWidth="1.45"
+          strokeOpacity="0.85"
         />
-        <GlossyPaintedEgg uid={uid} x={150} y={31} angle={-6} variant="red" />
-        <GlossyPaintedEgg uid={uid} x={300} y={28} angle={0} variant="gold" altSway />
-        <GlossyPaintedEgg uid={uid} x={450} y={31} angle={6} variant="teal" />
+        <g transform="translate(150 24) scale(0.76)">
+          <GlossyPaintedEgg uid={uid} x={0} y={0} angle={-6} variant="red" />
+        </g>
+        <g transform="translate(300 21) scale(0.74)">
+          <GlossyPaintedEgg uid={uid} x={0} y={0} angle={0} variant="gold" altSway />
+        </g>
+        <g transform="translate(450 24) scale(0.76)">
+          <GlossyPaintedEgg uid={uid} x={0} y={0} angle={6} variant="teal" />
+        </g>
       </>
     );
   }
 
   if (themeId === 'valentine') {
-    const roses = [66, 186, 300, 414, 534];
+    const roses = [74, 196, 300, 412, 532];
     return (
       <>
+        {/* Delicate rose-gold & crimson silk vine */}
         <path
-          d="M0 10 Q150 31 300 12 Q450 31 600 10"
+          d="M0 7 Q150 22 300 9 Q450 22 600 7"
           fill="none"
-          stroke="#7A223A"
-          strokeWidth="2.4"
-          strokeOpacity="0.8"
+          stroke="#8E2B48"
+          strokeWidth="1.45"
+          strokeOpacity="0.78"
+        />
+        <path
+          d="M0 9 Q150 24 300 11 Q450 24 600 9"
+          fill="none"
+          stroke="#F5C9A8"
+          strokeWidth="0.7"
+          strokeOpacity="0.58"
         />
         {roses.map((rx, idx) => (
           <VelvetRose
             key={rx}
             uid={uid}
             x={rx}
-            y={idx % 2 === 0 ? 19 : 25}
-            scale={idx === 2 ? 1.0 : 0.88}
+            y={idx % 2 === 0 ? 15 : 19}
+            scale={idx === 2 ? 0.72 : 0.62}
             blush={idx % 2 === 1}
             breezeClass={BREEZE_CLASSES[idx % 3]}
           />
@@ -840,53 +862,59 @@ function GarlandFoliageSegment({ uid, themeId }: { uid: string; themeId: ActiveS
   }
 
   if (themeId === 'autumn') {
-    const leaves = [46, 132, 218, 300, 382, 468, 554];
+    const leaves = [54, 142, 228, 300, 384, 472, 554];
     const variants: Array<'copper' | 'crimson' | 'gold'> = ['copper', 'crimson', 'gold', 'copper', 'crimson'];
     return (
       <>
         <path
-          d="M0 10 Q150 26 300 11 Q450 26 600 10"
+          d="M0 7 Q150 20 300 8 Q450 20 600 7"
           fill="none"
-          stroke="#633214"
-          strokeWidth="2.8"
+          stroke="#7A3E1A"
+          strokeWidth="1.75"
           strokeLinecap="round"
+          strokeOpacity="0.82"
         />
         {leaves.map((lx, idx) => (
           <VeinedMapleLeaf
             key={lx}
             uid={uid}
             x={lx}
-            y={14 + (idx % 3) * 5}
-            angle={(idx % 2 === 0 ? -20 : 20) + (idx % 3) * 4}
-            scale={0.9 + (idx % 2) * 0.08}
+            y={11 + (idx % 3) * 3.5}
+            angle={(idx % 2 === 0 ? -18 : 18) + (idx % 3) * 3}
+            scale={0.66 + (idx % 2) * 0.06}
             variant={variants[idx % variants.length]}
             breezeClass={BREEZE_CLASSES[idx % 3]}
           />
         ))}
-        <RealisticAcorn uid={uid} x={176} y={25} angle={14} />
-        <RealisticAcorn uid={uid} x={426} y={25} angle={-14} />
+        <g transform="translate(182 20) scale(0.76)">
+          <RealisticAcorn uid={uid} x={0} y={0} angle={14} />
+        </g>
+        <g transform="translate(426 20) scale(0.76)">
+          <RealisticAcorn uid={uid} x={0} y={0} angle={-14} />
+        </g>
       </>
     );
   }
 
-  // Spring — Luminous 3D sakura branches
-  const blossoms = [64, 184, 300, 416, 536];
+  // Spring — Slender delicate sakura branches
+  const blossoms = [70, 190, 300, 418, 536];
   return (
     <>
       <path
-        d="M0 11 Q150 26 300 12 Q450 26 600 11"
+        d="M0 8 Q150 20 300 9 Q450 20 600 8"
         fill="none"
         stroke={`url(#spTwig-${uid})`}
-        strokeWidth="3.0"
+        strokeWidth="1.8"
         strokeLinecap="round"
+        strokeOpacity="0.86"
       />
       {blossoms.map((sx, idx) => (
         <LuminousSakura
           key={sx}
           uid={uid}
           x={sx}
-          y={idx % 2 === 0 ? 19 : 24}
-          scale={0.88 + (idx % 3) * 0.07}
+          y={idx % 2 === 0 ? 14 : 18}
+          scale={0.68 + (idx % 3) * 0.05}
           angle={idx * 22}
           breezeClass={BREEZE_CLASSES[idx % 3]}
         />
@@ -1036,11 +1064,92 @@ function UnifiedVerticalGarland({
   );
 }
 
+function HalloweenBottomLeftPumpkin({
+  uid,
+  contained,
+}: {
+  uid: string;
+  contained: boolean;
+}) {
+  return (
+    <div
+      className={`pointer-events-none absolute select-none ${
+        contained
+          ? 'bottom-2 left-2 h-[34px] w-[34px]'
+          : 'bottom-3 left-3 h-[48px] w-[48px] sm:bottom-4 sm:left-4 sm:h-[60px] sm:w-[60px]'
+      }`}
+    >
+      <svg viewBox="-34 -34 68 68" className="h-full w-full overflow-visible" aria-hidden="true">
+        <defs>
+          <radialGradient id={`hwCornerHalo-${uid}`} cx="50%" cy="54%" r="50%">
+            <stop offset="0%" stopColor="#FFB84D" stopOpacity="0.52" />
+            <stop offset="55%" stopColor="#E6701A" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#B8440A" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`hwCornerBody-${uid}`} cx="36%" cy="28%" r="74%">
+            <stop offset="0%" stopColor="#FFA94D" />
+            <stop offset="48%" stopColor="#D45B18" />
+            <stop offset="100%" stopColor="#722308" />
+          </radialGradient>
+          <radialGradient id={`hwCornerSide-${uid}`} cx="50%" cy="34%" r="70%">
+            <stop offset="0%" stopColor="#DF6E24" />
+            <stop offset="62%" stopColor="#9C3910" />
+            <stop offset="100%" stopColor="#581A06" />
+          </radialGradient>
+          <radialGradient id={`hwCornerFlame-${uid}`} cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="48%" stopColor="#FFE07D" />
+            <stop offset="100%" stopColor="#F0831F" />
+          </radialGradient>
+        </defs>
+        <g className="seasonal-breeze-a">
+          {/* Warm breathing amber candlelight halo */}
+          <circle cx="0" cy="4" r="32" fill={`url(#hwCornerHalo-${uid})`} className="seasonal-pumpkin-glow" />
+          {/* Soft ground contact shadow */}
+          <ellipse cx="0" cy="21" rx="18" ry="3.8" fill="#000000" opacity="0.44" />
+          {/* Curved gnarled stem + tiny autumn vine curl */}
+          <path
+            d="M-2.5 -14.5 C-4.2 -23.5 3.2 -27.5 8.5 -25.2 C5.2 -21.8 3.0 -18.8 2.8 -14 Z"
+            fill="#56692C"
+            stroke="#2B3614"
+            strokeWidth="1"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M4.5 -17.5 C9.5 -20.5 14.5 -18.5 14 -14.2 C13.5 -11.5 10.5 -12.2 11.2 -14.4"
+            fill="none"
+            stroke="#6C8238"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          {/* Sculpted 5-lobe 3D pumpkin */}
+          <ellipse cx="-12.5" cy="3" rx="10.4" ry="15.2" fill={`url(#hwCornerSide-${uid})`} stroke="#4C1705" strokeWidth="0.6" />
+          <ellipse cx="12.5" cy="3" rx="10.4" ry="15.2" fill={`url(#hwCornerSide-${uid})`} stroke="#4C1705" strokeWidth="0.6" />
+          <ellipse cx="-6.0" cy="3" rx="10.4" ry="16.6" fill={`url(#hwCornerBody-${uid})`} />
+          <ellipse cx="6.0" cy="3" rx="10.4" ry="16.6" fill={`url(#hwCornerBody-${uid})`} />
+          <ellipse cx="0" cy="3" rx="9.2" ry="17.5" fill={`url(#hwCornerBody-${uid})`} />
+          {/* Subtle golden specular ridges */}
+          <path d="M-7.5 -10 Q-9.8 3 -7.2 15 M7.5 -10 Q9.8 3 7.2 15" fill="none" stroke="#FFD699" strokeWidth="0.85" opacity="0.34" />
+          {/* Flickering Jack-o'-Lantern carved face */}
+          <g className="seasonal-pumpkin-glow">
+            <polygon points="-10.2,-2.2 -3.2,-3.6 -6.6,2.8" fill={`url(#hwCornerFlame-${uid})`} />
+            <polygon points="10.2,-2.2 3.2,-3.6 6.6,2.8" fill={`url(#hwCornerFlame-${uid})`} />
+            <polygon points="0,1.2 -2.3,5.0 2.3,5.0" fill={`url(#hwCornerFlame-${uid})`} />
+            <path
+              d="M-12.2 7.2 L-7.8 11.8 L-4.5 8.8 L0 12.8 L4.5 8.8 L7.8 11.8 L12.2 7.2 C9.2 14.4 4.4 16.4 0 16.4 C-4.4 16.4 -9.2 14.4 -12.2 7.2 Z"
+              fill={`url(#hwCornerFlame-${uid})`}
+            />
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /**
- * 1-to-1 matched lush 4-edge holiday garlands (Top + Left + Right + Bottom)
- * with realistic 3D-shaded foliage, glossy ornaments, and blazing warm golden
- * 8-point star-glint sparkling lights across all 6 seasons — engineered for
- * buttery 60fps and zero tab crashes on iPhone Safari and desktop.
+ * Ultra-slim, delicate, living 4-edge holiday garlands (Top + Left + Right + Bottom)
+ * with refined botanical/festive filigree, warm twinkling micro-lights, and a dedicated
+ * candle-lit bottom-left Halloween pumpkin across all 6 calendar themes.
  */
 export const SeasonalMenuFrame = memo(function SeasonalMenuFrame({
   themeId,
@@ -1052,16 +1161,17 @@ export const SeasonalMenuFrame = memo(function SeasonalMenuFrame({
   const meta = SEASONAL_THEMES[themeId];
   const palette = isLight ? meta.frameLight : meta.frameDark;
 
-  // Exact unified thickness across ALL 4 edges for true 1-to-1 visual matching!
+  // Slim, refined, unobtrusive thickness across ALL 4 edges
   const horizontalBandClass = contained
-    ? 'h-[22px]'
-    : 'h-[30px] sm:h-[38px] lg:h-[46px]';
+    ? 'h-[12px]'
+    : 'h-[16px] sm:h-[20px] lg:h-[24px]';
 
   const verticalBandClass = contained
-    ? 'w-[22px]'
-    : 'w-[30px] sm:w-[38px] lg:w-[46px]';
+    ? 'w-[12px]'
+    : 'w-[16px] sm:w-[20px] lg:w-[24px]';
 
   const lightModeClass = isLight ? 'seasonal-garland-light' : 'seasonal-garland-dark';
+  const isHalloween = themeId === 'halloween';
 
   return (
     <div
@@ -1070,16 +1180,16 @@ export const SeasonalMenuFrame = memo(function SeasonalMenuFrame({
         contained ? 'absolute inset-0 z-20' : 'fixed inset-0 z-[35]'
       }`}
       style={{
-        opacity: isLight ? 0.86 : 0.93,
+        opacity: isLight ? 0.84 : 0.92,
         contain: 'strict',
       }}
     >
-      {/* Subtle ambient holiday edge glow (omitted on New Year to keep menu edges crisp & free of white borders) */}
+      {/* Whisper-thin ambient edge glow */}
       {themeId !== 'new_year' && (
         <div
           className="absolute inset-0"
           style={{
-            boxShadow: `inset 0 0 22px ${palette.glow}`,
+            boxShadow: `inset 0 0 14px ${palette.glow}`,
           }}
         />
       )}
@@ -1089,34 +1199,49 @@ export const SeasonalMenuFrame = memo(function SeasonalMenuFrame({
         <UnifiedHorizontalGarland uid={`${baseUid}-t`} themeId={themeId} />
       </div>
 
-      {/* 2. Left Edge Garland (1-to-1 identical thickness, density & sparkle to Top!) */}
+      {/* 2. Left Edge Garland (clears bottom-left pumpkin on Halloween) */}
       <div
         className={`seasonal-garland-side absolute left-0 ${
-          contained ? 'top-[10px] bottom-[10px]' : 'top-[12px] bottom-[12px] sm:top-[16px] sm:bottom-[16px]'
+          contained
+            ? isHalloween
+              ? 'top-[8px] bottom-[38px]'
+              : 'top-[8px] bottom-[8px]'
+            : isHalloween
+              ? 'top-[10px] bottom-[62px] sm:top-[12px] sm:bottom-[76px]'
+              : 'top-[10px] bottom-[10px] sm:top-[12px] sm:bottom-[12px]'
         } ${verticalBandClass}`}
       >
         <UnifiedVerticalGarland uid={`${baseUid}-l`} themeId={themeId} />
       </div>
 
-      {/* 3. Right Edge Garland (1-to-1 identical to Top, clearing bottom-right Qrinova AI dock) */}
+      {/* 3. Right Edge Garland (clears bottom-right Qrinova AI dock) */}
       <div
         className={`seasonal-garland-side seasonal-garland-side-right absolute right-0 ${
           contained
-            ? 'top-[10px] bottom-[10px]'
-            : 'top-[12px] bottom-[96px] sm:top-[16px] sm:bottom-[104px]'
+            ? 'top-[8px] bottom-[8px]'
+            : 'top-[10px] bottom-[92px] sm:top-[12px] sm:bottom-[100px]'
         } ${verticalBandClass}`}
       >
         <UnifiedVerticalGarland uid={`${baseUid}-r`} themeId={themeId} />
       </div>
 
-      {/* 4. Bottom Edge Garland (1-to-1 identical to Top, clearing bottom-right Qrinova AI dock) */}
+      {/* 4. Bottom Edge Garland (clears bottom-left pumpkin on Halloween & bottom-right AI dock) */}
       <div
-        className={`seasonal-garland-bottom absolute bottom-0 left-0 ${
-          contained ? 'right-0' : 'right-[92px] sm:right-[104px]'
+        className={`seasonal-garland-bottom absolute bottom-0 ${
+          contained
+            ? isHalloween
+              ? 'right-0 left-[38px]'
+              : 'right-0 left-0'
+            : isHalloween
+              ? 'right-[88px] left-[62px] sm:right-[100px] sm:left-[76px]'
+              : 'right-[88px] left-0 sm:right-[100px]'
         } ${horizontalBandClass}`}
       >
         <UnifiedHorizontalGarland uid={`${baseUid}-b`} themeId={themeId} />
       </div>
+
+      {/* Dedicated glowing Halloween Jack-o'-Lantern pumpkin anchored at bottom-left */}
+      {isHalloween && <HalloweenBottomLeftPumpkin uid={`${baseUid}-p`} contained={contained} />}
     </div>
   );
 });

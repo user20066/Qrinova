@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BarChart3, Eye, Star, TrendingUp, Utensils } from 'lucide-react';
+import { ArrowRight, BarChart3, Eye, MessageSquare, Star, TrendingUp, Utensils } from 'lucide-react';
 import { useLanguage } from '../../lib/LanguageContext';
 import type { Language } from '../../types/menu';
 import type {
@@ -7,6 +7,7 @@ import type {
   CategoryDoc,
   CustomerReviewDoc,
   ItemDoc,
+  ReviewTag,
 } from '../../types/saas';
 
 interface AnalyticsPanelProps {
@@ -14,6 +15,7 @@ interface AnalyticsPanelProps {
   categories: CategoryDoc[];
   items: ItemDoc[];
   reviews: CustomerReviewDoc[];
+  onOpenReviews?: () => void;
 }
 
 const COPY: Record<
@@ -29,6 +31,15 @@ const COPY: Record<
     topCategories: string;
     topItems: string;
     ratingDist: string;
+    internalReviewsTitle: string;
+    internalReviewsSub: string;
+    openAllReviews: string;
+    noInternalReviews: string;
+    noComment: string;
+    table: string;
+    statusNew: string;
+    statusResolved: string;
+    tags: Record<ReviewTag, string>;
     noData: string;
     viewsUnit: string;
   }
@@ -36,7 +47,7 @@ const COPY: Record<
   az: {
     title: 'Sadə Menyu Statistikası',
     subtitle:
-      'QR menyunun açılış sayı, son 7 günlük dinamika, ən çox baxılan bölmə və məhsullar.',
+      'QR menyunun açılış sayı, son 7 günlük dinamika, ən çox baxılan bölmə və məhsullar, həmçinin 1–3★ daxili rəylər.',
     totalViews: 'Ümumi menyu baxışı',
     last7Views: 'Son 7 gün',
     avgRating: 'Orta dəyərləndirmə',
@@ -45,13 +56,28 @@ const COPY: Record<
     topCategories: 'Ən çox baxılan kateqoriyalar',
     topItems: 'Ən çox baxılan məhsullar',
     ratingDist: 'Ulduz paylanması',
+    internalReviewsTitle: 'Daxili dəyərləndirmələr və rəylər (1–3★)',
+    internalReviewsSub: '1–3 ulduzlu dəyərləndirmələr avtomatik olaraq birbaşa buraya və Rəylər bölməsinə düşür.',
+    openAllReviews: 'Bütün rəylərə bax',
+    noInternalReviews: 'Hələ 1–3 ulduzlu daxili rəy daxil olmayıb.',
+    noComment: 'Əlavə rəy mətni yazılmayıb.',
+    table: 'Masa',
+    statusNew: 'Yeni',
+    statusResolved: 'Həll olundu',
+    tags: {
+      food: 'Mətbəx',
+      service: 'Xidmət',
+      speed: 'Sürət',
+      ambience: 'Atmosfer',
+      value: 'Qiymət',
+    },
     noData: 'Məlumatlar qonaqlar menyunu açdıqca avtomatik toplanacaq.',
     viewsUnit: 'baxış',
   },
   ru: {
     title: 'Простая статистика меню',
     subtitle:
-      'Открытия QR-меню, динамика за 7 дней, самые популярные разделы и блюда.',
+      'Открытия QR-меню, динамика за 7 дней, популярные разделы и блюда, а также внутренние отзывы 1–3★.',
     totalViews: 'Всего открытий',
     last7Views: 'За последние 7 дней',
     avgRating: 'Средняя оценка',
@@ -60,13 +86,28 @@ const COPY: Record<
     topCategories: 'Популярные категории',
     topItems: 'Популярные блюда',
     ratingDist: 'Распределение оценок',
+    internalReviewsTitle: 'Внутренние оценки и отзывы (1–3★)',
+    internalReviewsSub: 'Оценки 1–3★ автоматически попадают сюда и в раздел «Отзывы».',
+    openAllReviews: 'Все отзывы',
+    noInternalReviews: 'Внутренних отзывов с оценкой 1–3★ пока нет.',
+    noComment: 'Без текстового комментария.',
+    table: 'Столик',
+    statusNew: 'Новый',
+    statusResolved: 'Решён',
+    tags: {
+      food: 'Кухня',
+      service: 'Сервис',
+      speed: 'Скорость',
+      ambience: 'Атмосфера',
+      value: 'Цена',
+    },
     noData: 'Статистика появится автоматически, когда гости откроют меню.',
     viewsUnit: 'просм.',
   },
   en: {
     title: 'Simple Menu Analytics',
     subtitle:
-      'Track total menu opens, 7-day visit trends, top categories, and most viewed dishes.',
+      'Track total menu opens, 7-day visit trends, top categories, most viewed dishes, and internal 1–3★ feedback.',
     totalViews: 'Total menu views',
     last7Views: 'Last 7 days',
     avgRating: 'Average rating',
@@ -75,6 +116,21 @@ const COPY: Record<
     topCategories: 'Top viewed categories',
     topItems: 'Top viewed dishes',
     ratingDist: 'Rating distribution',
+    internalReviewsTitle: 'Internal ratings & reviews (1–3★)',
+    internalReviewsSub: '1–3★ ratings and written notes automatically land right here and in the Reviews tab.',
+    openAllReviews: 'View all reviews',
+    noInternalReviews: 'No 1–3★ internal reviews received yet.',
+    noComment: 'No written review provided.',
+    table: 'Table',
+    statusNew: 'New',
+    statusResolved: 'Resolved',
+    tags: {
+      food: 'Food',
+      service: 'Service',
+      speed: 'Speed',
+      ambience: 'Ambience',
+      value: 'Value',
+    },
     noData: 'Analytics will populate automatically as guests browse your QR menu.',
     viewsUnit: 'views',
   },
@@ -102,11 +158,12 @@ export function AnalyticsPanel({
   categories,
   items,
   reviews,
+  onOpenReviews,
 }: AnalyticsPanelProps) {
   const { lang } = useLanguage();
   const c = COPY[lang];
 
-  const { totalViews, dailyBars, last7Total, topCategories, topItems, ratingStats } =
+  const { totalViews, dailyBars, last7Total, topCategories, topItems, ratingStats, internalReviews } =
     useMemo(() => {
       const byId = new Map(metrics.map((m) => [m.id, m]));
       const catMap = new Map(categories.map((cat) => [cat.id, cat]));
@@ -151,6 +208,7 @@ export function AnalyticsPanel({
           ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalRev).toFixed(1)
           : '—';
       const googleRedirects = reviews.filter((r) => r.routedToGoogle).length;
+      const lowReviews = reviews.filter((r) => r.rating <= 3).slice(0, 12);
 
       return {
         totalViews: Math.max(overviewCount, last7Sum),
@@ -159,6 +217,7 @@ export function AnalyticsPanel({
         topCategories: catList,
         topItems: itemList,
         ratingStats: { dist, totalRev, avg, googleRedirects },
+        internalReviews: lowReviews,
       };
     }, [metrics, categories, items, reviews]);
 
@@ -260,6 +319,90 @@ export function AnalyticsPanel({
             })}
           </div>
         </div>
+      </div>
+
+      {/* Internal 1–3★ Ratings & Written Reviews inside Statistics */}
+      <div className="rounded-2xl border border-white/10 bg-zinc-900/75 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              {c.internalReviewsTitle}{' '}
+              <span className="ml-1 text-xs font-normal text-zinc-400 tabular-nums">
+                ({internalReviews.length})
+              </span>
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-400">{c.internalReviewsSub}</p>
+          </div>
+          {onOpenReviews && (
+            <button
+              type="button"
+              onClick={onOpenReviews}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer rounded-xl border border-amber-400/25 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
+            >
+              <span>{c.openAllReviews}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {internalReviews.length === 0 ? (
+          <div className="flex items-center gap-2.5 py-6 text-xs text-zinc-500">
+            <MessageSquare className="h-4 w-4 shrink-0 text-zinc-600" />
+            <span>{c.noInternalReviews}</span>
+          </div>
+        ) : (
+          <div className="divide-y divide-white/8">
+            {internalReviews.map((rev) => {
+              const dateStr = rev.createdAt
+                ? rev.createdAt.toDate().toLocaleString(lang === 'ru' ? 'ru-RU' : 'az-AZ', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : '';
+              const tagText =
+                rev.tags && rev.tags.length > 0
+                  ? rev.tags.map((tg) => c.tags[tg] ?? tg).join(', ')
+                  : '';
+
+              return (
+                <div key={rev.id} className="py-3.5 first:pt-4 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-zinc-400">
+                      <span className="inline-flex items-center gap-0.5 font-semibold text-amber-300 tabular-nums">
+                        {rev.rating}★
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className={rev.status === 'resolved' ? 'text-emerald-400' : 'text-rose-300'}>
+                        {rev.status === 'resolved' ? c.statusResolved : c.statusNew}
+                      </span>
+                      {rev.tableNumber && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">
+                            {c.table} #{rev.tableNumber}
+                          </span>
+                        </>
+                      )}
+                      {tagText && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-zinc-300">{tagText}</span>
+                        </>
+                      )}
+                    </div>
+                    {dateStr && <span className="text-[11px] text-zinc-500 tabular-nums">{dateStr}</span>}
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-200">
+                    {rev.comment ? rev.comment : <span className="text-zinc-500">{c.noComment}</span>}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Top Categories & Top Items */}

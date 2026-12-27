@@ -9,8 +9,8 @@ const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const ASSETS_DIR = path.resolve(PUBLIC_DIR, 'assets');
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || '0.0.0.0';
-const CANONICAL_HOST = 'qrinova.az';
-const CANONICAL_ORIGIN = 'https://qrinova.az';
+const CANONICAL_HOST = 'qrinova.com';
+const CANONICAL_ORIGIN = 'https://qrinova.com';
 
 function parseSafeHttpsOrigin(raw) {
   const trimmed = String(raw || '').trim();
@@ -155,10 +155,6 @@ function readJsonBody(req, maxBytes = 16384) {
 }
 
 async function handleSiteAssistantPost(req, res) {
-  if (!checkStandaloneSiteAiRate(req)) {
-    sendJson(res, 429, { error: 'Çox sayda sorğu göndərildi. Bir neçə dəqiqə sonra yenidən cəhd edin.' });
-    return;
-  }
   let body;
   try {
     body = await readJsonBody(req);
@@ -166,77 +162,115 @@ async function handleSiteAssistantPost(req, res) {
     sendJson(res, err?.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: 'Yanlış sorğu formatı.' });
     return;
   }
+
   const rawMessage = typeof body?.message === 'string' ? body.message.trim() : '';
-  if (!rawMessage) {
-    sendJson(res, 400, { error: 'Zəhmət olmasa sualınızı yazın.' });
+  const rawLang = typeof body?.lang === 'string' ? body.lang.trim().toLowerCase() : 'az';
+  const uiLang =
+    rawLang === 'ru' || rawLang === 'en' || rawLang === 'tr' || rawLang === 'ar' ? rawLang : 'az';
+
+  const detectHintLang = (text, fallback) => {
+    if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+    if (/[а-яА-ЯёЁ]/.test(text)) return 'ru';
+    if (/[əƏ]/.test(text)) return 'az';
+    return fallback;
+  };
+  const errLang = detectHintLang(rawMessage, uiLang);
+  const localizedErr = (code) => {
+    const table = {
+      az: {
+        rate: 'Çox sayda sorğu göndərildi. Zəhmət olmasa bir neçə dəqiqə sonra yenidən cəhd edin.',
+        empty: 'Zəhmət olmasa sualınızı yazın.',
+        offline: 'Qrinova AI müvəqqəti aktiv deyil. Birbaşa WhatsApp-la (+994 50 377 99 23) əlaqə saxlaya bilərsiniz.',
+        quota: 'Qrinova AI kvotası hazırda dolub. Bir qədər sonra yenidən cəhd edin və ya WhatsApp-a yazın.',
+        key: 'Gemini API açarı aktiv deyil. Server tənzimləmələrini yoxlayın.',
+        fail: 'Qrinova AI ilə əlaqə zamanı xəta baş verdi. Yenidən cəhd edin.',
+      },
+      ru: {
+        rate: 'Слишком много запросов. Пожалуйста, повторите попытку через пару минут.',
+        empty: 'Пожалуйста, напишите ваш вопрос.',
+        offline: 'Qrinova AI временно недоступен. Напишите нам напрямую в WhatsApp (+994 50 377 99 23).',
+        quota: 'Квота Qrinova AI временно исчерпана. Попробуйте позже или напишите в WhatsApp.',
+        key: 'Ключ Gemini API не активен. Проверьте настройки сервера.',
+        fail: 'Произошла ошибка связи с Qrinova AI. Попробуйте ещё раз.',
+      },
+      en: {
+        rate: 'Too many requests. Please try again in a few minutes.',
+        empty: 'Please enter your question.',
+        offline: 'Qrinova AI is temporarily offline. Reach us directly on WhatsApp (+994 50 377 99 23).',
+        quota: 'Qrinova AI quota is currently reached. Please try again shortly or message us on WhatsApp.',
+        key: 'Gemini API key is not active. Please check server settings.',
+        fail: 'Could not reach Qrinova AI right now. Please try again.',
+      },
+      tr: {
+        rate: 'Çok fazla istek gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.',
+        empty: 'Lütfen sorunuzu yazın.',
+        offline: 'Qrinova AI geçici olarak çevrimdışı. Doğrudan WhatsApp (+994 50 377 99 23) üzerinden ulaşabilirsiniz.',
+        quota: 'Qrinova AI kotası şu an dolu. Kısa süre sonra tekrar deneyin veya WhatsApp’tan yazın.',
+        key: 'Gemini API anahtarı aktif değil. Sunucu ayarlarını kontrol edin.',
+        fail: 'Qrinova AI ile bağlantı kurulurken hata oluştu. Lütfen tekrar deneyin.',
+      },
+      ar: {
+        rate: 'تم إرسال عدد كبير من الطلبات. يرجى المحاولة مرة أخرى بعد بضع دقائق.',
+        empty: 'يرجى كتابة سؤالك.',
+        offline: 'مساعد Qrinova AI غير متاح مؤقتاً. يمكنك التواصل معنا مباشرة عبر واتساب (+994 50 377 99 23).',
+        quota: 'تم الوصول إلى الحد المؤقت لخدمة Qrinova AI. حاول مجدداً قريباً أو تواصل معنا عبر واتساب.',
+        key: 'مفتاح Gemini API غير مفعل. يرجى التحقق من إعدادات الخادم.',
+        fail: 'حدث خطأ أثناء الاتصال بـ Qrinova AI. يرجى المحاولة مجدداً.',
+      },
+    };
+    return table[errLang][code];
+  };
+
+  if (!checkStandaloneSiteAiRate(req)) {
+    sendJson(res, 429, { error: localizedErr('rate') });
     return;
   }
-  const cleanMessage = rawMessage.slice(0, 400);
-  const rawLang = typeof body?.lang === 'string' ? body.lang.trim().toLowerCase() : 'az';
-  const lang = rawLang === 'ru' || rawLang === 'en' ? rawLang : 'az';
+  if (!rawMessage) {
+    sendJson(res, 400, { error: localizedErr('empty') });
+    return;
+  }
+  const cleanMessage = rawMessage.slice(0, 600);
 
   const cleanHistory = [];
   if (Array.isArray(body?.history)) {
-    for (const turn of body.history.slice(-6)) {
+    for (const turn of body.history.slice(-10)) {
       if (!turn || typeof turn !== 'object') continue;
       if ((turn.role === 'user' || turn.role === 'assistant') && typeof turn.text === 'string' && turn.text.trim()) {
-        cleanHistory.push({ role: turn.role, text: turn.text.trim().slice(0, 320) });
+        cleanHistory.push({ role: turn.role, text: turn.text.trim().slice(0, 450) });
       }
     }
   }
 
   const ai = getStandaloneAiClient();
   if (!ai) {
-    sendJson(res, 503, {
-      error:
-        lang === 'en'
-          ? 'Qrinova AI is temporarily offline. Reach us directly on WhatsApp (+994 50 377 99 23).'
-          : lang === 'ru'
-            ? 'Qrinova AI временно недоступен. Напишите нам напрямую в WhatsApp (+994 50 377 99 23).'
-            : 'Qrinova AI müvəqqəti aktiv deyil. Birbaşa WhatsApp-la (+994 50 377 99 23) əlaqə saxlaya bilərsiniz.',
-    });
+    sendJson(res, 503, { error: localizedErr('offline') });
     return;
   }
 
-  const langDirective =
-    lang === 'en'
-      ? 'Reply naturally and warmly in English.'
-      : lang === 'ru'
-        ? 'Отвечай дружелюбно, кратко и естественно на русском языке.'
-        : 'Azərbaycan dilində səmimi, peşəkar, qısa və aydın cavab ver.';
-
   const systemInstruction = [
-    'You are Qrinova AI, the friendly luxury black-and-gold 3D companion on the Qrinova (qrinova.az) presentation website.',
-    langDirective,
-    'Answer ONLY using these verified Qrinova facts — never invent prices, discounts, or unsupported integrations:',
-    '- Services:',
-    '  1. 4-Language Digital QR Menu (AZ / RU / EN / AR with full Arabic RTL layout, Chef’s Pick / Popular / New highlights, +10% service charge display, multi-size portions, clean URL qrinova.az/menu/your-venue).',
-    '  2. Print-Ready Table QR Cards (PNG, vector SVG, A6 print format styled with venue brand colors & logo).',
-    '  3. Menu Stories (Instagram-style circles) & optional Campaign Pop-up modal.',
-    '  4. Smart Guest Ratings: 4–5★ guests route directly to Google Maps to grow public rating; 1–3★ feedback goes privately to the restaurant Admin Panel.',
-    '  5. Design Studio (4 hospitality templates, automatic logo palette extraction) & Excel/PDF menu import in under 5 minutes.',
-    '  6. Simple Menu Analytics (daily views, 7-day trend, top categories & dishes, rating average) + dedicated restaurant Admin Panel.',
-    '  7. Qrinova 3D AI Ordering & Venue Assistant inside the QR Menu (grounded in the venue’s live menu, prices, ingredients, Wi-Fi password, 7-day working hours, service charge + Waiter Order List).',
-    '  8. 1-Tap Guest Wi-Fi in the QR Menu (network name + 1-tap password copy, editable anytime in Admin).',
-    '  9. Live 7-Day Working Hours (Monday–Sunday per-day hours + live Open/Closed status in Baku GMT+4 time, supports overnight shifts past midnight).',
-    '- Packages (20% savings on annual billing = 2 months free; SSL & initial setup included):',
-    '  * Starter (Başlanğıc): 29 AZN/month (23 AZN/month billed annually) — 1 venue, 4 languages incl. AR RTL, 1-tap Wi-Fi & 7-day live hours, up to 100 items, PNG/SVG/A6 QR cards, Admin Panel.',
-    '  * Pro (Most Popular): 59 AZN/month (47 AZN/month billed annually) — Everything in Starter + Qrinova 3D AI Assistant, unlimited items, Stories & Pop-up, Smart Ratings (4–5★ Google Maps / 1–3★ Admin), Analytics, 4 templates, Excel/PDF import, priority setup.',
-    '  * Premium Multi-Branch (Premium Şəbəkə): 119 AZN/month (95 AZN/month billed annually) — Up to 3 branches centrally managed, all Pro features unlimited, custom domain support, 4-language consulting, dedicated manager & 24/7 support.',
-    '- Onboarding & Contact: Free live demo and fast onboarding via WhatsApp +994 50 377 99 23 (https://wa.me/994503779923), Instagram @qrinova.az, TikTok @qrinova.az.',
-    '- Rules:',
-    '  * Keep replies concise (2–4 short sentences max), friendly, helpful, and focused on restaurant/cafe/lounge owners.',
-    '  * Pick the most relevant recommendedSection from: "none", "#xidmetler", "#demo", "#paketler", "#elaqe".',
-    '  * Provide 2–3 short followUpSuggestions in the same language.',
-    '  * Optionally set whatsappPrefillText to a short ready-to-send inquiry message when the visitor shows interest in pricing, demo, or setup.',
+    'You are Qrinova AI — the warm, professional, concise sales consultant and 3D digital companion on the official Qrinova website (qrinova.com).',
+    'LANGUAGE RULE (CRITICAL):',
+    `- Automatically detect the language of the visitor's LATEST message and write your entire reply, followUpSuggestions, and whatsappPrefillText in THAT exact language.`,
+    '- Supported languages: Azerbaijani (az), Russian (ru), English (en), Turkish (tr), and Arabic (ar).',
+    `- If ambiguous, fall back to the active site language: "${uiLang}". Set replyLang to the exact language code used ("az", "ru", "en", "tr", or "ar").`,
+    'TONE: Friendly, confident, concise sales consultant (2–4 short sentences max) for restaurant, cafe, lounge, and hotel owners. Never invent prices or features.',
+    'VERIFIED QRINOVA FACTS (qrinova.com):',
+    '- Domain & Platform: qrinova.com (qrinova.com/menu/restoran-adi, Admin Panel qrinova.com/login). Zero app download, 0% order commission, no hidden fees, SSL & initial setup included, instant 10-second updates from phone without reprinting QR codes. Serves Baku and all of Azerbaijan, daily support 09:00–22:00.',
+    '- About & Team (#haqqimizda): Built for restaurants, cafes, lounges & hotels. Founders: Aliyev Anar (Founder & Developer — architecture & development) and Co-Founder & Sales (partnerships, live demos & onboarding).',
+    '- 9 Services (#xidmetler): (1) 4-Language QR Menu (AZ/RU/EN/AR with Arabic RTL, Chef’s Pick/Popular/New, +10% service charge, multi-size portions); (2) Print-Ready QR Cards (PNG, SVG, A6 with brand colors & logo); (3) Menu Stories & Campaign Pop-up; (4) Smart Guest Ratings (4–5★ -> Google Maps, 1–3★ -> private Admin Panel); (5) Design Studio (4 templates, auto logo color extraction) & <5-min Excel/PDF import; (6) Menu Analytics & Mobile Admin Panel; (7) In-Menu Qrinova 3D AI Ordering Assistant + large-font Waiter Order List; (8) 1-Tap Guest Wi-Fi copy; (9) Live 7-Day Working Hours (Baku GMT+4, overnight shifts supported).',
+    '- Seasonal Themes: 6 automatic holiday menu decorations (New Year snow-dusted pine garlands & golden lights, Novruz, Valentine, Spring/Sakura, Autumn, Halloween) + 3D AI holiday hats; all 6 frames also cycle automatically every 3 seconds in the Live Demo (#demo).',
+    '- Live Demo (#demo): Interactive phone preview ("Sahil Lounge", Neftçilər pr. 14) with 3 templates (Editorial Tünd, Bistro İşıqlı, Kafe Qəhvə), 6 auto-cycling holiday frames, 4 languages incl. AR RTL, Wi-Fi, 7-day hours, Stories, single-button Smart Ratings (4–5★ copies review & opens Google Maps, 1–3★ -> Admin Stats & Reviews), and in-menu AI.',
+    '- Pricing (#paketler) — ALL Qrinova features (AI assistant, 4 languages incl. AR RTL, 6 holiday designs, Smart Google Maps ratings, Wi-Fi, 7-day hours, Stories & Pop-up, unlimited items, QR cards, Admin Panel & Statistics, SSL & setup, 0% commission) are 100% included in every plan: 1 Month = 25 AZN; 3 Months = regular 75 AZN, discounted to 65 AZN (save 10 AZN, ~21.67 AZN/mo); Annual (12 Months — Best Value) = regular 300 AZN, discounted to 250 AZN (save 50 AZN / 2 months free, ~20.83 AZN/mo + priority support & complimentary Excel/PDF import).',
+    '- Contact (#elaqe): WhatsApp & call +994 50 377 99 23 (https://wa.me/994503779923), Instagram @qrinova.az, TikTok @qrinova.az, plus on-page demo request form.',
+    '- Routing: Always pick the best recommendedSection ("none", "#haqqimizda", "#xidmetler", "#demo", "#paketler", "#elaqe") and provide a ready-to-send whatsappPrefillText (in the reply language) whenever the visitor asks about pricing, services, demo, onboarding, or contact, plus 2–3 short followUpSuggestions.',
   ].join('\n');
 
   const historyBlock = cleanHistory.length
     ? cleanHistory.map((h) => `${h.role === 'user' ? 'Visitor' : 'Qrinova'}: ${h.text}`).join('\n')
     : 'No prior messages.';
 
-  try {
-    const interaction = await ai.interactions.create({
+  const callInteraction = () =>
+    ai.interactions.create({
       model: 'gemini-helium',
       input: `=== HISTORY ===\n${historyBlock}\n\n=== VISITOR ===\n${cleanMessage}`,
       system_instruction: systemInstruction,
@@ -249,44 +283,71 @@ async function handleSiteAssistantPost(req, res) {
           type: 'object',
           properties: {
             reply: { type: 'string' },
+            replyLang: { type: 'string', enum: ['az', 'ru', 'en', 'tr', 'ar'] },
             recommendedSection: {
               type: 'string',
-              enum: ['none', '#xidmetler', '#demo', '#paketler', '#elaqe'],
+              enum: ['none', '#haqqimizda', '#xidmetler', '#demo', '#paketler', '#elaqe'],
             },
             followUpSuggestions: { type: 'array', items: { type: 'string' } },
             whatsappPrefillText: { type: 'string' },
           },
-          required: ['reply', 'recommendedSection', 'followUpSuggestions'],
+          required: ['reply', 'replyLang', 'recommendedSection', 'followUpSuggestions'],
         },
       },
     });
+
+  try {
+    let interaction;
+    try {
+      interaction = await callInteraction();
+    } catch (firstErr) {
+      const m = String(firstErr?.message || firstErr).toLowerCase();
+      const transient =
+        !m.includes('429') &&
+        !m.includes('quota') &&
+        !m.includes('resource_exhausted') &&
+        !m.includes('403') &&
+        !m.includes('api_key_invalid') &&
+        !m.includes('permission_denied') &&
+        !m.includes('400');
+      if (!transient) throw firstErr;
+      await new Promise((r) => setTimeout(r, 650));
+      interaction = await callInteraction();
+    }
+
     const parsed = JSON.parse(String(interaction.output_text || '{}').trim());
-    const reply = typeof parsed.reply === 'string' ? parsed.reply.trim().slice(0, 1200) : '';
+    const reply = typeof parsed.reply === 'string' ? parsed.reply.trim().slice(0, 1400) : '';
     if (!reply) {
-      sendJson(res, 502, { error: 'Qrinova AI cavab hazırlaya bilmədi.' });
+      sendJson(res, 502, { error: localizedErr('fail') });
       return;
     }
-    const allowed = new Set(['none', '#xidmetler', '#demo', '#paketler', '#elaqe']);
+    const allowedLangs = new Set(['az', 'ru', 'en', 'tr', 'ar']);
+    const replyLang =
+      typeof parsed.replyLang === 'string' && allowedLangs.has(parsed.replyLang)
+        ? parsed.replyLang
+        : detectHintLang(reply, errLang);
+    const allowed = new Set(['none', '#haqqimizda', '#xidmetler', '#demo', '#paketler', '#elaqe']);
     sendJson(res, 200, {
       reply,
+      replyLang,
       recommendedSection: allowed.has(parsed.recommendedSection) ? parsed.recommendedSection : 'none',
       followUpSuggestions: Array.isArray(parsed.followUpSuggestions)
         ? parsed.followUpSuggestions.filter((s) => typeof s === 'string' && s.trim()).slice(0, 3)
         : [],
       whatsappPrefillText:
-        typeof parsed.whatsappPrefillText === 'string' ? parsed.whatsappPrefillText.trim().slice(0, 260) : '',
+        typeof parsed.whatsappPrefillText === 'string' ? parsed.whatsappPrefillText.trim().slice(0, 280) : '',
     });
   } catch (err) {
     const msg = String(err?.message || err).toLowerCase();
     if (msg.includes('429') || msg.includes('resource_exhausted') || msg.includes('quota')) {
-      sendJson(res, 429, { error: 'Qrinova AI kvotası hazırda dolub. Bir qədər sonra yenidən cəhd edin.' });
+      sendJson(res, 429, { error: localizedErr('quota') });
       return;
     }
     if (msg.includes('403') || msg.includes('api_key_invalid') || msg.includes('permission_denied')) {
-      sendJson(res, 403, { error: 'Gemini API açarı aktiv deyil.' });
+      sendJson(res, 403, { error: localizedErr('key') });
       return;
     }
-    sendJson(res, 502, { error: 'Qrinova AI ilə əlaqə zamanı xəta baş verdi.' });
+    sendJson(res, 502, { error: localizedErr('fail') });
   }
 }
 

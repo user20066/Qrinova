@@ -1255,7 +1255,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 9px 14px;
+        padding: 15px 18px 8px;
         border-bottom: 1px solid var(--p-border);
         background: var(--p-surface);
         font-size: 10.5px;
@@ -1304,7 +1304,28 @@
       }
 
       .phone-venue {
-        padding: 13px 14px 10px;
+        padding: 10px 18px 10px;
+      }
+
+      .phone-season-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        color: var(--p-accent);
+        transition: opacity 280ms ease, color 280ms ease;
+      }
+
+      .phone-season-dates {
+        font-size: 9.5px;
+        font-weight: 500;
+        color: var(--p-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
 
       .phone-venue h3 {
@@ -1330,21 +1351,266 @@
         font-weight: 600;
       }
 
+      /* ─── In-Phone 4-Edge Seasonal Holiday Calendar Frame ─────── */
+      .phone-seasonal-frame {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        pointer-events: none;
+        overflow: hidden;
+        border-radius: inherit;
+      }
+
+      .psf-layer {
+        position: absolute;
+        inset: 0;
+        opacity: 1;
+        transition: opacity 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .psf-layer.is-fading {
+        opacity: 0;
+      }
+
+      .psf-ambient-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .psf-edge {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+      }
+
+      .psf-edge-top {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 11px;
+      }
+
+      .psf-edge-bottom {
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 11px;
+        transform: scaleY(-1);
+      }
+
+      .psf-edge-left {
+        top: 0;
+        left: 0;
+        width: 11px;
+        height: 100%;
+      }
+
+      .psf-edge-right {
+        top: 0;
+        right: 0;
+        width: 11px;
+        height: 100%;
+        transform: scaleX(-1);
+      }
+
+      .psf-edge svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      @keyframes psfTwinkle {
+        0%, 100% {
+          opacity: 0.45;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes psfSway {
+        0%, 100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, 1.1px, 0);
+        }
+      }
+
+      @keyframes psfCandleFlicker {
+        0%, 100% {
+          opacity: 0.86;
+          transform: scale(1);
+        }
+        35% {
+          opacity: 1;
+          transform: scale(1.04);
+        }
+        70% {
+          opacity: 0.92;
+          transform: scale(0.98);
+        }
+      }
+
+      .psf-twinkle-a {
+        animation: psfTwinkle 2.2s ease-in-out infinite;
+      }
+
+      .psf-twinkle-b {
+        animation: psfTwinkle 2.8s ease-in-out 0.8s infinite;
+      }
+
+      .psf-sway {
+        animation: psfSway 3.6s ease-in-out infinite;
+      }
+
+      .psf-pumpkin-corner {
+        position: absolute;
+        left: 11px;
+        bottom: 11px;
+        width: 40px;
+        height: 40px;
+        z-index: 9;
+        pointer-events: none;
+        filter: drop-shadow(0 4px 10px rgba(230, 110, 22, 0.35));
+      }
+
+      .psf-pumpkin-glow {
+        transform-origin: center;
+        animation: psfCandleFlicker 2.3s ease-in-out infinite;
+      }
+
+      @keyframes psfFall {
+        0% {
+          transform: translate3d(0, -14px, 0) rotate(0deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.68;
+        }
+        85% {
+          opacity: 0.48;
+        }
+        100% {
+          transform: translate3d(var(--psf-drift, 14px), 650px, 0) rotate(var(--psf-rot, 160deg));
+          opacity: 0;
+        }
+      }
+
+      .psf-particle {
+        position: absolute;
+        top: -12px;
+        left: var(--psf-x, 50%);
+        width: var(--psf-size, 5px);
+        height: var(--psf-size, 5px);
+        animation: psfFall var(--psf-dur, 7.5s) linear var(--psf-delay, 0s) infinite;
+        will-change: transform, opacity;
+      }
+
+      .demo-season-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .demo-season-head .control-label {
+        margin: 0;
+      }
+
+      .demo-season-auto-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 30px;
+        padding: 0 11px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-muted);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+      }
+
+      .demo-season-auto-btn.is-auto {
+        border-color: rgba(214, 177, 106, 0.55);
+        background: rgba(214, 177, 106, 0.12);
+        color: #f3d184;
+      }
+
+      .demo-season-auto-btn:hover {
+        border-color: var(--gold);
+        color: var(--ink);
+      }
+
+      .demo-season-progress-track {
+        height: 2px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      .demo-season-progress-bar {
+        height: 100%;
+        width: 100%;
+        transform-origin: left center;
+        background: linear-gradient(90deg, rgba(214, 177, 106, 0.45), #f6d88c);
+      }
+
+      @keyframes demoSeasonBarFill {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      .demo-season-progress-bar.is-running {
+        animation: demoSeasonBarFill 3000ms linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .psf-particle,
+        .psf-twinkle-a,
+        .psf-twinkle-b,
+        .psf-sway,
+        .psf-pumpkin-glow,
+        .demo-season-progress-bar.is-running {
+          animation: none !important;
+        }
+      }
+
       /* In-phone Story Rings */
       .phone-stories {
         margin-top: 10px;
         display: flex;
-        gap: 10px;
+        align-items: flex-start;
+        gap: 12px;
         overflow-x: auto;
-        padding-bottom: 2px;
+        padding: 4px 2px 6px;
+        scrollbar-width: none;
+      }
+
+      .phone-stories::-webkit-scrollbar {
+        display: none;
       }
 
       .story-ring-btn {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 4px;
-        width: 60px;
+        gap: 6px;
+        width: 64px;
         flex-shrink: 0;
         border: 0;
         padding: 0;
@@ -1355,19 +1621,27 @@
 
       .story-ring-circle {
         position: relative;
-        width: 50px;
-        height: 50px;
+        display: block;
+        width: 54px;
+        height: 54px;
         border-radius: 50%;
-        padding: 2px;
-        background: linear-gradient(135deg, var(--p-accent), #f3d99b, var(--p-accent));
-        transition: transform 180ms ease;
+        padding: 2.5px;
+        background: linear-gradient(135deg, var(--p-accent), #f8dfa2, #c99242);
+        box-shadow: 0 6px 16px -6px rgba(214, 177, 106, 0.48);
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
       }
 
       .story-ring-btn:hover .story-ring-circle {
         transform: scale(1.06);
+        box-shadow: 0 8px 20px -5px rgba(214, 177, 106, 0.68);
+      }
+
+      .story-ring-btn:active .story-ring-circle {
+        transform: scale(0.96);
       }
 
       .story-ring-inner {
+        display: block;
         width: 100%;
         height: 100%;
         border-radius: 50%;
@@ -1377,6 +1651,7 @@
       }
 
       .story-ring-inner img {
+        display: block;
         width: 100%;
         height: 100%;
         border-radius: 50%;
@@ -1386,22 +1661,27 @@
       .story-ring-tag {
         position: absolute;
         left: 50%;
-        bottom: -2px;
+        bottom: -4px;
         transform: translateX(-50%);
-        padding: 1px 4px;
-        border-radius: 4px;
+        padding: 1.5px 5px;
+        border-radius: 5px;
+        border: 1px solid var(--p-bg);
         background: var(--p-accent);
         color: var(--p-accent-ink);
         font-size: 7.5px;
         font-weight: 800;
-        letter-spacing: 0.04em;
+        line-height: 1.2;
+        letter-spacing: 0.05em;
         white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       }
 
       .story-ring-label {
+        display: block;
         width: 100%;
         font-size: 9.5px;
-        font-weight: 500;
+        font-weight: 600;
+        line-height: 1.25;
         color: var(--p-text);
         text-align: center;
         white-space: nowrap;
@@ -1439,7 +1719,7 @@
       .phone-list {
         flex: 1;
         overflow-y: auto;
-        padding: 4px 16px 68px;
+        padding: 4px 18px 74px;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -1489,16 +1769,28 @@
         align-items: center;
         gap: 7px;
         min-height: 40px;
-        padding: 0 13px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 0 13px 0 9px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
         background: var(--p-accent);
         color: var(--p-accent-ink);
         font-size: 11.5px;
         font-weight: 700;
         cursor: pointer;
+        overflow: visible;
         box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
         transition: transform 150ms ease, filter 150ms ease;
+      }
+
+      .phone-ai-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin-top: -5px;
+        overflow: visible;
+        flex-shrink: 0;
       }
 
       .phone-ai-fab:hover {
@@ -2024,12 +2316,14 @@
         background: #0e0d0c;
         color: #f8f5ef;
         opacity: 0;
+        transform: scale(0.96);
         pointer-events: none;
-        transition: opacity 220ms ease;
+        transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       .story-overlay.open {
         opacity: 1;
+        transform: scale(1);
         pointer-events: auto;
       }
 
@@ -2050,8 +2344,22 @@
       .story-overlay-top,
       .story-overlay-bottom {
         position: relative;
-        z-index: 2;
+        z-index: 3;
         padding: 14px;
+      }
+
+      .story-tap-zones {
+        position: absolute;
+        inset: 52px 0 132px;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;
+      }
+
+      .story-tap-zone {
+        border: 0;
+        background: transparent;
+        cursor: pointer;
       }
 
       .story-progress-bars {
@@ -2068,10 +2376,24 @@
         overflow: hidden;
       }
 
+      @keyframes storyProgressRun {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
       .story-progress-fill {
         height: 100%;
+        width: 100%;
         background: #ffffff;
-        transition: width 240ms ease;
+        transform-origin: left center;
+      }
+
+      .story-progress-fill.is-active {
+        animation: storyProgressRun 4500ms linear forwards;
       }
 
       .story-head-row {
@@ -2192,6 +2514,26 @@
         color: var(--p-accent-ink);
       }
 
+      .rating-comment-input {
+        margin-top: 9px;
+        width: 100%;
+        min-height: 54px;
+        resize: vertical;
+        border-radius: 8px;
+        border: 1px solid var(--p-border);
+        background: var(--p-surface);
+        color: var(--p-text);
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 11.5px;
+        line-height: 1.45;
+        outline: none;
+      }
+
+      .rating-comment-input:focus {
+        border-color: var(--p-accent);
+      }
+
       /* ─── Pricing ──────────────────────────────────────────────── */
       .pricing-head {
         display: flex;
@@ -2207,62 +2549,48 @@
         }
       }
 
-      .billing-wrap {
+      .pricing-promise {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: 6px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(201, 164, 107, 0.35);
       }
 
       @media (min-width: 1024px) {
-        .billing-wrap {
+        .pricing-promise {
           align-items: flex-end;
+          text-align: right;
         }
       }
 
-      .billing-toggle {
-        display: inline-flex;
-        padding: 4px;
-        gap: 4px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--bg);
-      }
-
-      .billing-btn {
-        min-height: 38px;
-        padding: 0 16px;
-        border-radius: 7px;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-
-      .billing-btn.active {
-        background: var(--brass);
-        color: var(--brass-ink);
-      }
-
-      .save-note {
+      .pricing-promise-main {
         margin: 0;
-        font-size: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-strong);
+        letter-spacing: 0.01em;
+      }
+
+      .pricing-promise-sub {
+        margin: 0;
+        font-size: 12.5px;
         color: var(--brass);
       }
 
       .pricing-grid {
-        margin-top: 44px;
+        margin-top: 50px;
         display: grid;
         grid-template-columns: 1fr;
-        gap: 22px;
+        gap: 24px;
+        align-items: stretch;
       }
 
       @media (min-width: 1024px) {
         .pricing-grid {
           grid-template-columns: repeat(3, 1fr);
+          gap: 24px;
         }
       }
 
@@ -2270,35 +2598,64 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 30px;
+        padding: 32px 28px 28px;
         border-radius: var(--radius-lg);
-        border: 1px solid rgba(201, 164, 107, 0.18);
-        background: rgba(22, 20, 18, 0.78);
+        border: 1px solid rgba(201, 164, 107, 0.2);
+        background: linear-gradient(180deg, rgba(25, 22, 19, 0.88) 0%, rgba(18, 16, 14, 0.92) 100%);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
+        overflow: hidden;
         transition:
-          transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
           border-color 220ms ease,
           background-color 220ms ease,
           box-shadow 260ms ease;
       }
 
       .tier-card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(201, 164, 107, 0.48);
-        background: rgba(26, 23, 20, 0.86);
-        box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.85);
+        transform: translateY(-5px);
+        border-color: rgba(201, 164, 107, 0.52);
+        box-shadow: 0 26px 60px -28px rgba(0, 0, 0, 0.88);
+      }
+
+      .tier-card.has-discount:not(.featured) {
+        border-color: rgba(201, 164, 107, 0.34);
+        background: linear-gradient(180deg, rgba(30, 26, 21, 0.9) 0%, rgba(19, 17, 14, 0.94) 100%);
       }
 
       .tier-card.featured {
-        border-color: rgba(201, 164, 107, 0.65);
-        background: rgba(29, 25, 21, 0.86);
-        box-shadow: 0 24px 68px -28px rgba(201, 164, 107, 0.24);
+        border-color: rgba(214, 177, 106, 0.78);
+        background:
+          radial-gradient(96% 52% at 50% 0%, rgba(214, 177, 106, 0.24) 0%, rgba(201, 164, 107, 0.07) 44%, rgba(20, 17, 14, 0.96) 100%);
+        box-shadow:
+          0 32px 84px -26px rgba(201, 164, 107, 0.38),
+          inset 0 1px 0 rgba(255, 240, 196, 0.32);
+      }
+
+      @media (min-width: 1024px) {
+        .tier-card.featured {
+          transform: translateY(-12px);
+        }
+        .tier-card.featured:hover {
+          transform: translateY(-17px);
+        }
       }
 
       .tier-card.featured:hover {
-        border-color: rgba(216, 183, 130, 0.88);
-        box-shadow: 0 28px 72px -24px rgba(201, 164, 107, 0.34);
+        border-color: rgba(243, 211, 122, 0.96);
+        box-shadow:
+          0 38px 94px -22px rgba(201, 164, 107, 0.48),
+          inset 0 1px 0 rgba(255, 244, 208, 0.44);
+      }
+
+      .tier-crown-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, rgba(201, 164, 107, 0.2), #f3d37a 32%, #fff2c2 50%, #d8b25c 68%, rgba(201, 164, 107, 0.2));
+        pointer-events: none;
       }
 
       .tier-top {
@@ -2306,63 +2663,157 @@
         align-items: baseline;
         justify-content: space-between;
         gap: 12px;
+        flex-wrap: wrap;
       }
 
       .tier-name {
         margin: 0;
         font-family: var(--font-display);
-        font-size: 28px;
+        font-size: 32px;
         font-weight: 600;
+        line-height: 1.08;
         color: var(--text-strong);
       }
 
-      .tier-featured-label {
+      .tier-card.featured .tier-name {
+        color: #fff6e2;
+      }
+
+      .tier-kicker-note {
         font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.16em;
+        font-weight: 700;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--brass);
+        white-space: nowrap;
+      }
+
+      .tier-card.featured .tier-kicker-note {
+        color: #f6d57a;
       }
 
       .tier-tagline {
         margin: 10px 0 0;
         font-size: 14px;
-        line-height: 1.6;
+        line-height: 1.55;
         color: var(--muted);
       }
 
       .tier-price-box {
         margin: 24px 0;
-        padding: 20px 0;
-        border-top: 1px solid #26211c;
-        border-bottom: 1px solid #26211c;
+        padding: 22px 0 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .tier-card.featured .tier-price-box {
+        border-top-color: rgba(214, 177, 106, 0.28);
+        border-bottom-color: rgba(214, 177, 106, 0.24);
+      }
+
+      .tier-compare-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 22px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-old-label {
+        color: var(--muted-soft);
+        font-size: 12px;
+      }
+
+      .tier-old-price {
+        position: relative;
+        color: #b4a798;
+        font-weight: 600;
+        font-size: 16px;
+        text-decoration: line-through;
+        text-decoration-color: rgba(232, 118, 92, 0.85);
+        text-decoration-thickness: 1.75px;
+      }
+
+      .tier-discount-tag {
+        color: #f3d37a;
+        font-weight: 700;
+        font-size: 12.5px;
+        letter-spacing: 0.02em;
       }
 
       .tier-price-line {
         display: flex;
         align-items: baseline;
         gap: 8px;
+        flex-wrap: wrap;
       }
 
       .tier-amount {
         font-family: var(--font-display);
-        font-size: 50px;
+        font-size: 58px;
         font-weight: 600;
-        line-height: 1;
+        line-height: 0.96;
+        letter-spacing: -0.02em;
         color: var(--text-strong);
         font-variant-numeric: tabular-nums;
+      }
+
+      .tier-card.featured .tier-amount {
+        font-size: 66px;
+        background: linear-gradient(135deg, #fff8e6 0%, #f3d37a 52%, #d8a84e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tier-currency {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 600;
+        color: var(--brass);
+      }
+
+      .tier-card.featured .tier-currency {
+        color: #f3d37a;
       }
 
       .tier-unit {
         font-size: 14px;
         color: var(--muted);
+        font-weight: 500;
       }
 
-      .tier-annual-sub {
-        margin: 6px 0 0;
-        font-size: 12px;
-        color: var(--muted-soft);
+      .tier-per-month {
+        margin: 12px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        color: #cfc6ba;
         font-variant-numeric: tabular-nums;
+      }
+
+      .tier-per-month strong {
+        color: #f3d37a;
+        font-weight: 600;
+      }
+
+      .tier-value-track {
+        margin-top: 10px;
+        width: 100%;
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+      }
+
+      .tier-value-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, rgba(201, 164, 107, 0.65), #f3d37a);
       }
 
       .tier-features {
@@ -2379,8 +2830,8 @@
         align-items: flex-start;
         gap: 10px;
         font-size: 14px;
-        line-height: 1.45;
-        color: #d6cfc5;
+        line-height: 1.48;
+        color: #dcd5cb;
       }
 
       .tier-check {
@@ -2389,13 +2840,130 @@
         flex-shrink: 0;
       }
 
+      .tier-card.featured .tier-check {
+        color: #f6d57a;
+      }
+
       .tier-cta {
         margin-top: 28px;
         width: 100%;
+        font-weight: 700;
+      }
+
+      /* All-Inclusive Capability Strip */
+      .pricing-included {
+        margin-top: 34px;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(201, 164, 107, 0.22);
+        background: rgba(19, 17, 15, 0.84);
+        overflow: hidden;
+      }
+
+      .pricing-included-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px 18px;
+        padding: 20px 26px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .pricing-included-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 23px;
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+
+      .pricing-included-meta {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--brass);
+        font-weight: 500;
+      }
+
+      .pricing-included-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      @media (min-width: 640px) {
+        .pricing-included-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .pricing-included-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .pricing-inc-item {
+        padding: 20px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: background-color 180ms ease;
+      }
+
+      .pricing-inc-item:hover {
+        background: rgba(201, 164, 107, 0.045);
+      }
+
+      @media (min-width: 640px) {
+        .pricing-inc-item {
+          border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .pricing-inc-item:nth-child(2n) {
+          border-right: 0;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .pricing-inc-item:nth-child(2n) {
+          border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .pricing-inc-item:nth-child(3n) {
+          border-right: 0;
+        }
+        .pricing-inc-item:nth-last-child(-n + 3) {
+          border-bottom: 0;
+        }
+      }
+
+      .pricing-inc-name {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-strong);
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+      }
+
+      .pricing-inc-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--brass);
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .pricing-inc-desc {
+        margin: 0;
+        padding-left: 25px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--muted);
       }
 
       .pricing-footnote {
-        margin: 28px 0 0;
+        margin: 24px 0 0;
         text-align: center;
         font-size: 12.5px;
         color: var(--muted-soft);
@@ -3257,19 +3825,35 @@
         text-overflow: ellipsis;
       }
 
+      .site-ai-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .site-ai-reset,
       .site-ai-close {
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         flex-shrink: 0;
         border-radius: 10px;
         border: 1px solid rgba(226, 190, 116, 0.22);
         background: #121117;
         color: #d6b16a;
         font-size: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        transition: border-color 160ms ease, color 160ms ease;
+        transition: border-color 160ms ease, color 160ms ease, opacity 160ms ease;
       }
 
+      .site-ai-reset.hidden {
+        display: none;
+      }
+
+      .site-ai-reset:hover,
       .site-ai-close:hover {
         border-color: #f6d88c;
         color: #f6d88c;
@@ -3291,6 +3875,16 @@
         font-size: 13px;
         line-height: 1.6;
         white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .site-ai-bubble[dir='rtl'] {
+        text-align: right;
+      }
+
+      .site-ai-followups[dir='rtl'],
+      .site-ai-actions[dir='rtl'] {
+        justify-content: flex-end;
       }
 
       .site-ai-bubble.bot {
@@ -3907,14 +4501,28 @@
                 <div id="demo-lang-buttons" class="lang-group"></div>
               </div>
 
+              <div style="margin-top:22px;">
+                <div class="demo-season-head">
+                  <p class="control-label" id="demo-season-label">Bayram təqvimi · 6 tema</p>
+                  <button type="button" id="demo-season-auto-btn" class="demo-season-auto-btn is-auto">
+                    Avto · 3 san
+                  </button>
+                </div>
+                <div id="demo-season-buttons" class="btn-group-wrap"></div>
+                <div class="demo-season-progress-track" aria-hidden="true">
+                  <div id="demo-season-progress" class="demo-season-progress-bar is-running"></div>
+                </div>
+              </div>
+
               <p class="demo-tip" data-i18n="demo.tip"></p>
             </div>
 
             <div class="phone-wrap reveal" style="--reveal-delay: 120ms;">
               <div class="phone-shell">
                 <div id="phone-screen" class="phone-screen" dir="ltr">
+                  <div id="phone-seasonal-frame" class="phone-seasonal-frame" aria-hidden="true"></div>
                   <div class="phone-urlbar">
-                    <span class="url">qrinova.az/menu/sahil-lounge</span>
+                    <span class="url">qrinova.com/menu/sahil-lounge</span>
                     <div class="phone-url-right">
                       <button type="button" id="phone-rate-btn" class="phone-rate-btn">★ Dəyərləndir</button>
                       <span id="phone-lang-badge" class="lang-code">az</span>
@@ -3922,6 +4530,7 @@
                   </div>
 
                   <div class="phone-venue">
+                    <div id="phone-season-kicker" class="phone-season-kicker"></div>
                     <h3 id="phone-venue-name">Sahil Lounge Baku</h3>
                     <p id="phone-venue-meta">Neftçilər pr. 14 · 09:00 – 00:00 · <span class="phone-service-note">+10% servis haqqı</span></p>
                     <div id="phone-quick-bar" class="phone-quick-bar"></div>
@@ -3971,16 +4580,14 @@
               <p class="body-text" data-i18n="pricing.subtitle"></p>
             </div>
 
-            <div class="billing-wrap">
-              <div class="billing-toggle" role="group" aria-label="Billing cycle">
-                <button type="button" id="bill-monthly" class="billing-btn" data-billing="monthly">Aylıq</button>
-                <button type="button" id="bill-annual" class="billing-btn active" data-billing="annual">İllik (-20%)</button>
-              </div>
-              <p class="save-note" data-i18n="pricing.annualSaveNote"></p>
+            <div class="pricing-promise">
+              <p class="pricing-promise-main" data-i18n="pricing.promiseMain"></p>
+              <p class="pricing-promise-sub" data-i18n="pricing.promiseSub"></p>
             </div>
           </div>
 
           <div id="pricing-grid" class="pricing-grid"></div>
+          <div id="pricing-included" class="pricing-included reveal" style="--reveal-delay: 140ms;"></div>
           <p class="pricing-footnote reveal" data-i18n="pricing.customNote"></p>
         </div>
       </section>
@@ -4274,7 +4881,21 @@
             <p id="site-ai-sub" class="site-ai-head-sub">Xidmətlər, paketlər və qoşulma köməkçisi</p>
           </div>
         </div>
-        <button type="button" id="site-ai-close" class="site-ai-close" aria-label="Bağla">×</button>
+        <div class="site-ai-head-actions">
+          <button
+            type="button"
+            id="site-ai-reset"
+            class="site-ai-reset hidden"
+            aria-label="Yeni söhbət"
+            title="Yeni söhbət"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button type="button" id="site-ai-close" class="site-ai-close" aria-label="Bağla">×</button>
+        </div>
       </div>
       <div id="site-ai-messages" class="site-ai-messages"></div>
       <form id="site-ai-form" class="site-ai-form" autocomplete="off">
@@ -4282,8 +4903,8 @@
           id="site-ai-input"
           class="site-ai-input"
           type="text"
-          maxlength="400"
-          placeholder="Xidmətlər, qiymət və ya demo haqqında yazın..."
+          maxlength="600"
+          placeholder="Sayt, xidmətlər, qiymət və ya demo soruşun..."
         />
         <button type="submit" id="site-ai-send" class="site-ai-send">→</button>
       </form>
@@ -4449,7 +5070,10 @@
               subtitle: 'Şablonu, 4 dili (o cümlədən Ərəb dili RTL), Wi-Fi kopyalamağı, canlı iş saatlarını, Story dairələrini və Qrinova AI asistantını canlı yoxlayın.',
               themeLabel: 'Şablon seçimi',
               langLabel: 'Menyu dili (4 dil · AR RTL)',
-              tip: 'Yuxarıdakı Wi-Fi, İş saatları, Story dairələrinə və ya sağ altdakı “✦ Qrinova AI” düyməsinə toxunun.',
+              seasonLabel: 'Bayram təqvimi · 6 mövsüm',
+              seasonAutoOn: 'Avto · 3 san (Dayandır)',
+              seasonAutoOff: 'Avto rejim (3 san)',
+              tip: 'Telefon menyusunda 6 bayram təqvim dizaynı hər 3 saniyədən bir avtomatik dəyişir — Wi-Fi, İş saatları, Story, Dəyərləndirmə və Qrinova AI-ı da sınayın.',
               venueMeta: 'Neftçilər pr. 14',
               serviceCharge: '+10% servis haqqı',
               rateBtn: '★ Dəyərləndir',
@@ -4523,17 +5147,16 @@
               },
               ratingSheet: {
                 title: 'Təcrübənizi dəyərləndirin',
-                subtitle: '1–5 ulduz seçin: ağıllı yönləndirməni canlı görün',
+                subtitle: 'Ulduz seçin, rəy yazın və göndərin — yönləndirmə arxa planda işləyir',
                 hint: 'Ulduzlardan birinə toxunun',
-                highTitle: '4–5★ → Google Maps-ə yönləndirilir!',
-                highSub: 'Məmnun qonaqlar birbaşa Google Maps rəy səhifənizə keçir və reytinqinizi qaldırır.',
-                highBtn: 'Google Maps-də paylaş (Nümunə) →',
-                lowTitle: '1–3★ → Yalnız Admin Panelə düşür',
-                lowSub: 'Narazı rəy ictimai platformalara getmir — birbaşa restoran menecerinin kabinetinə göndərilir.',
                 tags: ['Yemək', 'Xidmət', 'Sürət', 'Atmosfer'],
-                sendBtn: 'Admin panelə göndər (Nümunə)',
-                sentTitle: 'Rəy Admin Panelə qeydə alındı!',
-                sentSub: 'Menecer dərhal bildiriş görür və problemi yerində həll edir.',
+                commentPlaceholder: 'Təəssüratınızı qısa yazın...',
+                sendBtn: 'Göndər',
+                sentHighTitle: '4–5★ → Birbaşa Google Maps-ə yönləndirildi!',
+                sentHighSub: 'Arxa planda qeydə alındı və qonaq birbaşa Google Maps rəy səhifəsinə keçirildi.',
+                sentHighCopiedSub: 'Yazdığınız rəy buferə kopyalandı və qonaq birbaşa Google Maps rəy səhifəsinə yönləndirildi.',
+                sentLowTitle: '1–3★ → Admin Panel Statistika və Rəylərə düşdü!',
+                sentLowSub: 'Qonaq sakit təşəkkür mesajı görür, rəy isə ictimai platformaya getmədən birbaşa Admin Panelə yazılır.',
               },
               themes: [
                 { id: 'editorial-dark', name: 'Editorial Tünd' },
@@ -4548,72 +5171,97 @@
               },
             },
             pricing: {
-              kicker: 'Paketlər',
-              title: 'Məkanınızın ölçüsünə uyğun şəffaf paketlər',
-              subtitle: 'Gizli ödəniş yoxdur. İllik ödəniş seçdikdə 20% qənaət əldə edirsiniz.',
-              monthly: 'Aylıq',
-              annual: 'İllik (-20%)',
-              annualSaveNote: 'İllik ödənişdə 2 ay hədiyyə',
-              perMonth: '₼ / ay',
-              billedAnnually: 'İllik ödənişlə',
-              customNote: 'Bütün paketlərə SSL təhlükəsizliyi, qrinova.az/menu/adiniz ünvanı və ilkin quraşdırma daxildir.',
+              kicker: 'Qiymətlər',
+              title: 'Bütün funksiyalar daxil — sadə və şəffaf tariflər',
+              subtitle: 'Heç bir funksiya məhdudiyyəti yoxdur. Müddət uzandıqca daha yüksək endirim qazanırsınız.',
+              promiseMain: 'Bütün funksiyalar hər 3 paketə tam daxildir',
+              promiseSub: '0% sifariş komissiyası · Gizli ödəniş yoxdur',
+              normalLabel: 'Normalda',
+              includedTitle: 'Xidmətlərimiz — bütün 3 paketə tam daxildir',
+              includedMeta: '9 əsas xidmət · Məhdudiyyətsiz · Əlavə ödənişsiz',
+              customNote: 'Bütün paketlərə SSL təhlükəsizliyi, qrinova.com/menu/adiniz ünvanı və ilkin quraşdırma daxildir.',
               tiers: [
                 {
-                  id: 'starter',
-                  name: 'Başlanğıc',
-                  tagline: 'Kafelər, şirniyyat evləri və kiçik məkanlar üçün ideal başlanğıc.',
-                  monthly: 29,
-                  annual: 23,
-                  cta: 'Başlanğıc paketini seç →',
+                  id: 'monthly_1',
+                  name: '1 Aylıq',
+                  kicker: 'Çevik başlanğıc',
+                  tagline: 'Sistemi məkanınızda rahatlıqla sınamaq və dərhal işə başlamaq üçün.',
+                  price: 25,
+                  originalPrice: null,
+                  period: '/ 1 ay',
+                  discountText: '',
+                  perMonthText: 'Aylıq ödəniş',
+                  perMonthValue: '25 ₼ / ay',
+                  valuePercent: 34,
+                  cta: '1 Aylıq paketi seç — 25 ₼ →',
                   features: [
-                    '1 restoran / filial üçün təmiz menyu linki',
-                    'AZ / RU / EN / AR (RTL) 4 dilli menyu dəstəyi',
-                    'Menyuda 1 kliklə Qonaq Wi-Fi + 7 günlük canlı iş saatları',
-                    'Limitsiz papka, 100 məhsul və servis haqqı göstəricisi',
-                    'Yüksək keyfiyyətli PNG / SVG / A6 QR kartlar',
-                    'Fərdi restoran admin kabineti',
+                    'Qrinova-nın bütün imkanlarına 100% tam giriş',
+                    'Öhdəliksiz, istənilən vaxt yeniləmə və ya dəyişmə',
+                    '5 dəqiqədə ilkin quraşdırma və dərhal canlı yayım',
                   ],
                 },
                 {
-                  id: 'pro',
-                  name: 'Pro',
+                  id: 'quarterly_3',
+                  name: '3 Aylıq',
+                  kicker: '10 ₼ qənaət',
+                  hasDiscount: true,
+                  tagline: 'Mövsümi kampaniyalar və stabil inkişaf üçün əlverişli rüblük seçim.',
+                  price: 65,
+                  originalPrice: 75,
+                  period: '/ 3 ay',
+                  discountText: '10 ₼ endirim',
+                  perMonthText: 'Aylıq ekvivalent',
+                  perMonthValue: '21.67 ₼ / ay',
+                  valuePercent: 66,
+                  cta: '3 Aylıq paketi seç — 65 ₼ →',
+                  features: [
+                    'Qrinova-nın bütün imkanlarına 100% tam giriş',
+                    'Normalda 75 ₼ əvəzinə cəmi 65 ₼ — dərhal 10 ₼ qənaət',
+                    '6 bayram təqvim çərçivəsi və çaplı QR kartlar daxil',
+                  ],
+                },
+                {
+                  id: 'annual_12',
+                  name: 'İllik (12 Ay)',
                   featured: true,
-                  featuredLabel: 'Ən populyar',
-                  tagline: 'Aktiv restoranlar, lounge və pub-lar üçün ən çox seçilən tam həll.',
-                  monthly: 59,
-                  annual: 47,
-                  cta: 'Pro paketini seç →',
+                  kicker: 'Ən sərfəli · 2 ay hədiyyə',
+                  hasDiscount: true,
+                  tagline: 'İlin bütün mövsümləri üçün maksimum qənaət və prioritet dəstək.',
+                  price: 250,
+                  originalPrice: 300,
+                  period: '/ 12 ay',
+                  discountText: '50 ₼ endirim · 2 ay pulsuz',
+                  perMonthText: 'Aylıq ekvivalent',
+                  perMonthValue: '20.83 ₼ / ay',
+                  valuePercent: 100,
+                  cta: 'İllik paketi seç — 250 ₼ →',
                   features: [
-                    'Qrinova AI Sifariş Asistantı (söhbət + ofisiant siyahısı)',
-                    '1 kliklə Qonaq Wi-Fi və 7 günlük canlı iş saatları',
-                    'Limitsiz papka, məhsul və Məhsul önə çıxarmaları',
-                    'Hekayələr (Story) + istəyə bağlı Kampaniya Pop-up',
-                    'Ağıllı Dəyərləndirmə (4–5★ Google Maps, 1–3★ Admin)',
-                    'Sadə Menyu Statistikası + Dizayn Studiyası (4 şablon)',
-                    'Prioritet dəstək və Excel/PDF ilkin menyu yükləmə',
+                    'Qrinova-nın bütün imkanlarına 100% tam giriş',
+                    'Normalda 300 ₼ əvəzinə 250 ₼ — 50 ₼ qənaət (2 ay hədiyyə)',
+                    'Prioritet texniki dəstək və pulsuz ilkin Excel/PDF menyu yükləmə',
                   ],
                 },
-                {
-                  id: 'premium',
-                  name: 'Premium Şəbəkə',
-                  tagline: 'Çoxfiliallı restoran şəbəkələri və otel qastronomiya brendləri üçün.',
-                  monthly: 119,
-                  annual: 95,
-                  cta: 'Premium paketini seç →',
-                  features: [
-                    '3-ə qədər filialın mərkəzi idarəetməsi',
-                    'Pro paketinin bütün imkanları (Qrinova AI, Wi-Fi, İş saatları) limitsiz',
-                    'Xüsusi domen bağlanması dəstəyi',
-                    '4 dildə menyu foto və tərcümə məsləhət dəstəyi',
-                    'Fərdi menecer və 7/24 operativ dəstək',
-                  ],
-                },
+              ],
+              includedFeatures: [
+                { name: '4 Dilli Rəqəmsal QR Menyu', desc: 'AZ / RU / EN / AR (avtomatik RTL), Şefin seçimi nişanları, porsiyalar və servis haqqı.' },
+                { name: 'Qrinova 3D AI Sifariş Asistantı', desc: 'Canlı menyuya əsaslanan qonaq söhbəti, ağıllı tövsiyələr və böyük şriftli Ofisiant Siyahısı.' },
+                { name: 'Dizayn Studiyası & 6 Bayram Təqvimi', desc: '4 lüks şablon, loqodan rəng uyğunluğu, Yeni il/Novruz/Halloween daxil 6 avtomatik bayram çərçivəsi.' },
+                { name: 'Ağıllı Google Maps Dəyərləndirmə', desc: 'Tək “Göndər” düyməsi ilə 4–5★ rəyi kopyalayıb Google Maps-ə, 1–3★ rəyi isə gizli Admin Statistikaya yönləndirir.' },
+                { name: 'Menyuda Hekayələr & Kampaniya Pop-up', desc: 'Instagram üslubunda Story dairələri, şef tövsiyələri və istəyə bağlı kampaniya elanları.' },
+                { name: '1 Kliklə Qonaq Wi-Fi Bağlantısı', desc: 'Məkanın Wi-Fi adı və parolu menyunun başında — qonaqlar 1 toxunuşla kopyalayıb qoşulur.' },
+                { name: '7 Günlük Canlı İş Saatları', desc: 'Bazar ertəsindən Bazara qədər cədvəl və Bakı vaxtı ilə canlı Açıq/Bağlı statusu.' },
+                { name: 'Çap Hazır Masa QR Kartları', desc: 'Məkanınızın loqosu və brend rəngləri ilə PNG, vektor SVG və A6 çap hazır QR dizaynlar.' },
+                { name: 'Mobil Admin Panel & Menyu Statistikası', desc: 'Limitsiz məhsul, 5 dəqiqəlik Excel/PDF yükləmə, gündəlik baxışlar, top yeməklər və anlıq qiymət redaktəsi.' },
               ],
             },
             faq: {
               kicker: 'Suallar və Cavablar',
               title: 'Ən çox verilən suallar',
               items: [
+                {
+                  q: 'Qiymətlər necədir və bütün funksiyalar paketlərə daxildirmi?',
+                  a: 'Bəli! Bütün 3 paketdə Qrinova-nın hər bir funksiyası (AI asistant, 4 dil, 6 bayram dizaynı, Ağıllı Google Maps dəyərləndirmə, Wi-Fi, iş saatları və Admin Panel) tam daxildir. 1 aylıq paket 25 ₼, 3 aylıq paket normalda 75 ₼ əvəzinə endirimlə 65 ₼, İllik paket isə normalda 300 ₼ əvəzinə endirimlə 250 ₼-dir (2 ay hədiyyə).',
+                },
                 {
                   q: 'Qrinova AI sifariş asistantı menyuda necə işləyir?',
                   a: 'Qrinova AI yalnız sizin restoranın canlı menyu məhsulları və qiymətləri əsasında qonaqlara tövsiyələr verir (büdcəyə, porsiyaya və zövqə görə). Qonaq seçdiyi yeməkləri bir kliklə “Sifariş siyahım” bölməsinə yığıb böyük şriftlə ofisianta göstərə bilər.',
@@ -4624,7 +5272,7 @@
                 },
                 {
                   q: 'Ağıllı müştəri dəyərləndirməsi (4–5★ / 1–3★) necə işləyir?',
-                  a: 'Müştəri menyuda “Dəyərləndir” düyməsinə toxunub 4 və ya 5 ulduz seçdikdə birbaşa Google Maps səhifənizə yönləndirilir. 1–3 ulduz seçdikdə isə gizli rəy forması açılır və qeyd yalnız sizin restoranın Admin Panelinə düşür.',
+                  a: 'Müştəri menyuda “Dəyərləndir” düyməsinə toxunub ulduz və rəyini yazır, tək “Göndər” düyməsinə basır: 4–5 ulduzda rəy kopyalanır və birbaşa Google Maps açılır; 1–3 ulduzda isə rəy yalnız sizin restoranın Admin Panelindəki Statistika və Rəylər bölməsinə düşür.',
                 },
                 {
                   q: 'Menyuda neçə dil dəstəklənir və Ərəb dili necə görünür?',
@@ -4832,7 +5480,10 @@
               subtitle: 'Переключайте шаблоны, 4 языка (включая арабский RTL), проверьте Wi-Fi в 1 клик, живой график работы, Story и Qrinova AI-ассистента.',
               themeLabel: 'Шаблон дизайна',
               langLabel: 'Язык меню (4 языка · AR RTL)',
-              tip: 'Нажмите на Wi-Fi, график работы, Story сверху или кнопку «✦ Qrinova AI» внизу справа.',
+              seasonLabel: 'Праздничный календарь · 6 тем',
+              seasonAutoOn: 'Авто · 3 сек (Пауза)',
+              seasonAutoOff: 'Включить авто (3 сек)',
+              tip: 'В демо-телефоне 6 праздничных тем автоматически меняются каждые 3 секунды — также проверьте Wi-Fi, часы работы, Story, отзывы и Qrinova AI.',
               venueMeta: 'пр. Нефтяников 14',
               serviceCharge: '+10% сервисный сбор',
               rateBtn: '★ Оценить',
@@ -4906,17 +5557,16 @@
               },
               ratingSheet: {
                 title: 'Оцените ваш визит',
-                subtitle: 'Выберите 1–5 звёзд, чтобы увидеть умную маршрутизацию',
+                subtitle: 'Выберите звёзды, напишите отзыв и отправьте — маршрутизация работает в фоне',
                 hint: 'Нажмите на звёздочку',
-                highTitle: '4–5★ → Переход в Google Maps!',
-                highSub: 'Довольный гость сразу переходит в Google Maps и повышает рейтинг заведения.',
-                highBtn: 'Оставить отзыв в Google Maps (Пример) →',
-                lowTitle: '1–3★ → Только в админ-панель',
-                lowSub: 'Замечание не попадает в открытый доступ — оно сразу приходит менеджеру ресторана.',
                 tags: ['Кухня', 'Сервис', 'Скорость', 'Атмосфера'],
-                sendBtn: 'Отправить менеджеру (Пример)',
-                sentTitle: 'Отзыв сохранён в админ-панели!',
-                sentSub: 'Менеджер мгновенно видит обращение и решает вопрос.',
+                commentPlaceholder: 'Поделитесь впечатлениями...',
+                sendBtn: 'Отправить',
+                sentHighTitle: '4–5★ → Переход в Google Maps!',
+                sentHighSub: 'Оценка сохранена, а гость сразу перенаправлен на страницу отзывов Google Maps.',
+                sentHighCopiedSub: 'Текст отзыва скопирован в буфер, а гость перенаправлен прямо в Google Maps.',
+                sentLowTitle: '1–3★ → Сохранено в статистику админ-панели!',
+                sentLowSub: 'Гость видит вежливое «Спасибо», а отзыв попадает прямо в статистику и раздел отзывов менеджера.',
               },
               themes: [
                 { id: 'editorial-dark', name: 'Editorial Тёмный' },
@@ -4932,71 +5582,96 @@
             },
             pricing: {
               kicker: 'Тарифы',
-              title: 'Прозрачные пакеты для заведений любого формата',
-              subtitle: 'Без скрытых комиссий. При годовой оплате вы экономите 20%.',
-              monthly: 'Ежемесячно',
-              annual: 'Ежегодно (-20%)',
-              annualSaveNote: '2 месяца бесплатно при годовой оплате',
-              perMonth: '₼ / мес',
-              billedAnnually: 'При оплате за год',
-              customNote: 'Во все пакеты входят SSL, ссылка qrinova.az/menu/ваше-имя и первичная настройка.',
+              title: 'Все функции включены — простые и прозрачные тарифы',
+              subtitle: 'Никаких ограничений по функционалу. Чем дольше период, тем выше ваша экономия.',
+              promiseMain: 'Полный функционал включён во все 3 тарифа',
+              promiseSub: '0% комиссии с заказов · Без скрытых платежей',
+              normalLabel: 'Обычно',
+              includedTitle: 'Наши услуги — полностью включены во все 3 тарифа',
+              includedMeta: '9 ключевых услуг · Без лимитов · Без доплат',
+              customNote: 'Во все пакеты входят SSL, ссылка qrinova.com/menu/ваше-имя и первичная настройка.',
               tiers: [
                 {
-                  id: 'starter',
-                  name: 'Старт',
-                  tagline: 'Для уютных кофеен, кондитерских и небольших заведений.',
-                  monthly: 29,
-                  annual: 23,
-                  cta: 'Выбрать Старт →',
+                  id: 'monthly_1',
+                  name: '1 Месяц',
+                  kicker: 'Гибкий старт',
+                  tagline: 'Удобный вариант протестировать систему в вашем заведении без обязательств.',
+                  price: 25,
+                  originalPrice: null,
+                  period: '/ 1 мес',
+                  discountText: '',
+                  perMonthText: 'Ежемесячно',
+                  perMonthValue: '25 ₼ / мес',
+                  valuePercent: 34,
+                  cta: 'Выбрать 1 Месяц — 25 ₼ →',
                   features: [
-                    '1 заведение и чистая ссылка меню',
-                    '4-язычное меню AZ / RU / EN / AR (RTL)',
-                    'Гостевой Wi-Fi в 1 клик + 7-дневный живой график работы',
-                    'Безлимитные папки, до 100 позиций и сервисный сбор',
-                    'Экспорт QR-карт в PNG / SVG / A6',
-                    'Личный кабинет администратора',
+                    '100% доступ ко всем возможностям Qrinova',
+                    'Продление или смена периода в любой момент',
+                    'Запуск за 5 минут и мгновенная публикация меню',
                   ],
                 },
                 {
-                  id: 'pro',
-                  name: 'Pro',
+                  id: 'quarterly_3',
+                  name: '3 Месяца',
+                  kicker: 'Экономия 10 ₼',
+                  hasDiscount: true,
+                  tagline: 'Выгодный квартальный пакет для сезонных акций и стабильной работы.',
+                  price: 65,
+                  originalPrice: 75,
+                  period: '/ 3 мес',
+                  discountText: 'Скидка 10 ₼',
+                  perMonthText: 'В пересчёте за месяц',
+                  perMonthValue: '21.67 ₼ / мес',
+                  valuePercent: 66,
+                  cta: 'Выбрать 3 Месяца — 65 ₼ →',
+                  features: [
+                    '100% доступ ко всем возможностям Qrinova',
+                    'Вместо 75 ₼ всего 65 ₼ — мгновенная экономия 10 ₼',
+                    '6 праздничных тем календаря и печатные QR-карты',
+                  ],
+                },
+                {
+                  id: 'annual_12',
+                  name: 'Годовой (12 Мес)',
                   featured: true,
-                  featuredLabel: 'Популярный',
-                  tagline: 'Самый популярный выбор для ресторанов, лаунджей и пабов.',
-                  monthly: 59,
-                  annual: 47,
-                  cta: 'Выбрать Pro →',
+                  kicker: 'Самый выгодный · 2 мес в подарок',
+                  hasDiscount: true,
+                  tagline: 'Максимальная выгода на весь год и приоритетное сопровождение.',
+                  price: 250,
+                  originalPrice: 300,
+                  period: '/ 12 мес',
+                  discountText: 'Скидка 50 ₼ · 2 мес бесплатно',
+                  perMonthText: 'В пересчёте за месяц',
+                  perMonthValue: '20.83 ₼ / мес',
+                  valuePercent: 100,
+                  cta: 'Выбрать Годовой — 250 ₼ →',
                   features: [
-                    'Qrinova AI-ассистент заказа (чат + список официанту)',
-                    'Гостевой Wi-Fi в 1 клик и 7-дневный живой график работы',
-                    'Безлимитные позиции и выделение хитов шефа',
-                    'Истории (Story) + отключаемый Pop-up акций',
-                    'Умные отзывы (4–5★ Google Maps, 1–3★ Админ)',
-                    'Аналитика меню + Студия дизайна (4 шаблона)',
-                    'Приоритетная поддержка и импорт Excel/PDF',
+                    '100% доступ ко всем возможностям Qrinova',
+                    'Вместо 300 ₼ всего 250 ₼ — экономия 50 ₼ (2 мес бесплатно)',
+                    'Приоритетная поддержка и бесплатный импорт меню Excel/PDF',
                   ],
                 },
-                {
-                  id: 'premium',
-                  name: 'Premium Сеть',
-                  tagline: 'Для ресторанных сетей и гостиничных брендов.',
-                  monthly: 119,
-                  annual: 95,
-                  cta: 'Выбрать Premium →',
-                  features: [
-                    'Централизованное управление до 3 филиалов',
-                    'Все возможности Pro (Qrinova AI, Wi-Fi, график) без ограничений',
-                    'Поддержка собственного домена',
-                    'Консультации по фото и переводам на 4 языка',
-                    'Персональный менеджер и поддержка 24/7',
-                  ],
-                },
+              ],
+              includedFeatures: [
+                { name: '4-язычное цифровое QR-меню', desc: 'AZ / RU / EN / AR (автоматический RTL), хиты шефа, порции и сервисный сбор.' },
+                { name: 'Qrinova 3D AI-ассистент заказа', desc: 'Рекомендации строго по вашему меню и крупношрифтовый список заказа для официанта.' },
+                { name: 'Студия дизайна и 6 праздничных тем', desc: '4 премиум-шаблона, подбор цветов по логотипу и 6 сезонных рамок (Новый год, Новруз, Halloween и др.).' },
+                { name: 'Умные отзывы Google Maps', desc: 'Одна кнопка «Отправить»: 4–5★ копирует отзыв и открывает Google Maps, 1–3★ идёт в админ-панель.' },
+                { name: 'Истории (Story) и Pop-up акций', desc: 'Кружки Story в стиле Instagram для спецпредложений и отключаемые баннеры акций.' },
+                { name: 'Гостевой Wi-Fi в 1 клик', desc: 'Имя сети и пароль прямо в шапке меню — гости копируют пароль одним нажатием.' },
+                { name: '7-дневный живой график работы', desc: 'Расписание на каждый день недели и живой статус «Открыто / Закрыто» по бакинскому времени.' },
+                { name: 'Печатные QR-карты на столики', desc: 'Экспорт в PNG, векторном SVG и формате A6 с логотипом и фирменными цветами.' },
+                { name: 'Мобильная админ-панель и статистика', desc: 'Безлимитные позиции, импорт Excel/PDF за 5 минут, просмотры, топ-блюда и мгновенная правка цен.' },
               ],
             },
             faq: {
               kicker: 'Вопросы и ответы',
               title: 'Часто задаваемые вопросы',
               items: [
+                {
+                  q: 'Сколько стоит Qrinova и включены ли все функции в каждый тариф?',
+                  a: 'Да! Все возможности (AI-ассистент, 4 языка, 6 праздничных тем, умные отзывы Google Maps, Wi-Fi, график работы и админ-панель) полностью включены в каждый период: 1 месяц — 25 ₼, 3 месяца — со скидкой 65 ₼ вместо 75 ₼, Годовой — со скидкой 250 ₼ вместо 300 ₼ (2 месяца бесплатно).',
+                },
                 {
                   q: 'Как работает Qrinova AI-ассистент заказа в меню?',
                   a: 'Qrinova AI рекомендует блюда и напитки строго на основе вашего актуального меню и цен. Гость может выбрать быстрые вопросы, собрать позиции в «Мой список» и показать готовый заказ крупным шрифтом официанту.',
@@ -5007,7 +5682,7 @@
                 },
                 {
                   q: 'Как работает умная оценка гостей (4–5★ / 1–3★)?',
-                  a: 'При выборе 4–5 звёзд гость перенаправляется прямо на вашу страницу в Google Maps. При выборе 1–3 звёзд открывается приватная форма, и отзыв попадает только в админ-панель ресторана.',
+                  a: 'Гость выбирает звёзды, пишет комментарий и нажимает одну кнопку «Отправить»: при 4–5★ отзыв копируется и сразу открывается Google Maps; при 1–3★ оценка и комментарий тихо попадают в раздел Статистики и Отзывов вашей админ-панели.',
                 },
                 {
                   q: 'Сколько языков поддерживается и как работает арабский?',
@@ -5215,7 +5890,10 @@
               subtitle: 'Switch themes, test all 4 languages (including Arabic RTL), copy guest Wi-Fi, inspect live working hours, and try the Qrinova AI assistant.',
               themeLabel: 'Design template',
               langLabel: 'Menu language (4 langs · AR RTL)',
-              tip: 'Tap Wi-Fi, Hours, Story rings at the top, or the “✦ Qrinova AI” button at the bottom right.',
+              seasonLabel: 'Holiday calendar · 6 themes',
+              seasonAutoOn: 'Auto · 3s (Pause)',
+              seasonAutoOff: 'Resume auto (3s)',
+              tip: 'All 6 seasonal holiday menu frames rotate every 3 seconds inside the phone — tap any holiday to inspect or test Wi-Fi, Hours, Stories, Ratings & Qrinova AI.',
               venueMeta: '14 Neftchilar Ave',
               serviceCharge: '+10% service charge',
               rateBtn: '★ Rate',
@@ -5289,17 +5967,16 @@
               },
               ratingSheet: {
                 title: 'Rate your experience',
-                subtitle: 'Pick 1–5 stars to preview smart review routing',
+                subtitle: 'Pick stars, write a note & tap Submit — routing runs silently in the background',
                 hint: 'Tap a star above',
-                highTitle: '4–5★ → Routed to Google Maps!',
-                highSub: 'Happy guests are guided directly to your Google Maps review page to grow your score.',
-                highBtn: 'Share on Google Maps (Preview) →',
-                lowTitle: '1–3★ → Private Admin Feedback',
-                lowSub: 'Constructive feedback stays private and lands straight in your manager dashboard.',
                 tags: ['Food', 'Service', 'Speed', 'Ambience'],
-                sendBtn: 'Send to Manager (Preview)',
-                sentTitle: 'Saved to Restaurant Admin!',
-                sentSub: 'Your manager sees it immediately and can follow up on the spot.',
+                commentPlaceholder: 'Share your experience...',
+                sendBtn: 'Submit',
+                sentHighTitle: '4–5★ → Routed straight to Google Maps!',
+                sentHighSub: 'Logged in the background and redirected directly to your Google Maps review page.',
+                sentHighCopiedSub: 'Review text copied to clipboard and guest redirected straight to Google Maps.',
+                sentLowTitle: '1–3★ → Logged to Admin Statistics & Reviews!',
+                sentLowSub: 'The guest sees a calm thank-you message while the review lands privately in your Admin Panel.',
               },
               themes: [
                 { id: 'editorial-dark', name: 'Editorial Dark' },
@@ -5314,72 +5991,97 @@
               },
             },
             pricing: {
-              kicker: 'Packages',
-              title: 'Transparent packages tailored to your venue size',
-              subtitle: 'No hidden fees. Switch to annual billing and save 20%.',
-              monthly: 'Monthly',
-              annual: 'Annual (-20%)',
-              annualSaveNote: '2 months free with annual billing',
-              perMonth: '₼ / mo',
-              billedAnnually: 'Billed annually',
-              customNote: 'All packages include SSL security, qrinova.az/menu/your-venue, and guided onboarding.',
+              kicker: 'Pricing',
+              title: 'All features included — simple, transparent plans',
+              subtitle: 'Zero feature gates and zero hidden fees. Choose a longer billing term to save more.',
+              promiseMain: 'Every Qrinova feature is included in all 3 plans',
+              promiseSub: '0% order commission · No hidden add-ons',
+              normalLabel: 'Regular',
+              includedTitle: 'Our services — all included across every plan',
+              includedMeta: 'All 9 core services · Unlimited · Zero add-ons',
+              customNote: 'All plans include SSL security, qrinova.com/menu/your-venue, and guided onboarding.',
               tiers: [
                 {
-                  id: 'starter',
-                  name: 'Starter',
-                  tagline: 'Ideal for boutique cafes, bakeries, and single-room venues.',
-                  monthly: 29,
-                  annual: 23,
-                  cta: 'Select Starter →',
+                  id: 'monthly_1',
+                  name: '1 Month',
+                  kicker: 'Flexible start',
+                  tagline: 'Try Qrinova live at your venue with zero long-term commitment.',
+                  price: 25,
+                  originalPrice: null,
+                  period: '/ 1 mo',
+                  discountText: '',
+                  perMonthText: 'Monthly billing',
+                  perMonthValue: '25 ₼ / mo',
+                  valuePercent: 34,
+                  cta: 'Choose 1 Month — 25 ₼ →',
                   features: [
-                    '1 venue with clean digital menu link',
-                    'AZ / RU / EN / AR (RTL) 4-language menu',
-                    '1-tap Guest Wi-Fi + 7-day live working hours',
-                    'Unlimited folders, up to 100 items & service charge notice',
-                    'High-res PNG / SVG / A6 QR card export',
-                    'Dedicated restaurant admin cabinet',
+                    '100% access to every Qrinova feature unlimited',
+                    'Flexible month-to-month renewal or upgrade anytime',
+                    '5-minute setup and instant live digital menu',
                   ],
                 },
                 {
-                  id: 'pro',
-                  name: 'Pro',
+                  id: 'quarterly_3',
+                  name: '3 Months',
+                  kicker: 'Save 10 ₼',
+                  hasDiscount: true,
+                  tagline: 'Smart quarterly savings for seasonal launches and steady growth.',
+                  price: 65,
+                  originalPrice: 75,
+                  period: '/ 3 mos',
+                  discountText: 'Save 10 ₼',
+                  perMonthText: 'Monthly equivalent',
+                  perMonthValue: '21.67 ₼ / mo',
+                  valuePercent: 66,
+                  cta: 'Choose 3 Months — 65 ₼ →',
+                  features: [
+                    '100% access to every Qrinova feature unlimited',
+                    '65 ₼ instead of regular 75 ₼ — save 10 ₼ right away',
+                    '6 holiday calendar frames & print-ready QR cards included',
+                  ],
+                },
+                {
+                  id: 'annual_12',
+                  name: 'Annual (12 Mos)',
                   featured: true,
-                  featuredLabel: 'Most popular',
-                  tagline: 'Our most popular complete suite for restaurants, lounges, and bars.',
-                  monthly: 59,
-                  annual: 47,
-                  cta: 'Select Pro →',
+                  kicker: 'Best value · 2 months free',
+                  hasDiscount: true,
+                  tagline: 'Maximum year-round savings with priority onboarding and support.',
+                  price: 250,
+                  originalPrice: 300,
+                  period: '/ 12 mos',
+                  discountText: 'Save 50 ₼ · 2 months free',
+                  perMonthText: 'Monthly equivalent',
+                  perMonthValue: '20.83 ₼ / mo',
+                  valuePercent: 100,
+                  cta: 'Choose Annual — 250 ₼ →',
                   features: [
-                    'Qrinova AI Ordering Assistant (chat + waiter list)',
-                    '1-tap Guest Wi-Fi & 7-day live working hours',
-                    'Unlimited menu items & featured dish highlights',
-                    'Menu Stories + toggleable Campaign Pop-up',
-                    'Smart Guest Ratings (4–5★ Google Maps, 1–3★ Admin)',
-                    'Menu Analytics + Design Studio (4 templates)',
-                    'Priority support & Excel/PDF menu onboarding',
+                    '100% access to every Qrinova feature unlimited',
+                    '250 ₼ instead of regular 300 ₼ — save 50 ₼ (2 months free)',
+                    'Priority support + complimentary Excel/PDF menu import',
                   ],
                 },
-                {
-                  id: 'premium',
-                  name: 'Premium Multi-Branch',
-                  tagline: 'Built for multi-branch hospitality groups and hotel dining.',
-                  monthly: 119,
-                  annual: 95,
-                  cta: 'Select Premium →',
-                  features: [
-                    'Central management for up to 3 branches',
-                    'Everything in Pro (Qrinova AI, Wi-Fi, Working Hours) unlimited',
-                    'Custom domain support',
-                    '4-language menu curation & localization consulting',
-                    'Dedicated account manager & 24/7 support',
-                  ],
-                },
+              ],
+              includedFeatures: [
+                { name: '4-Language Digital QR Menu', desc: 'AZ / RU / EN / AR with automatic RTL layout, Chef’s Picks, portion sizes & service charge.' },
+                { name: 'Qrinova 3D AI Ordering Assistant', desc: 'Live menu-grounded chat suggestions plus a clean large-print Waiter Order List.' },
+                { name: 'Design Studio & 6 Holiday Calendar Themes', desc: '4 luxury templates, auto logo palette extraction, and 6 automatic festive frames (New Year, Novruz, Halloween, etc.).' },
+                { name: 'Smart Google Maps Ratings', desc: 'Single Submit flow: 4–5★ copies review & opens Google Maps; 1–3★ routes privately to Admin Statistics.' },
+                { name: 'Menu Stories & Campaign Pop-up', desc: 'Instagram-style Story circles for daily chef specials and toggleable promotional banners.' },
+                { name: '1-Tap Guest Wi-Fi Connect', desc: 'Venue Wi-Fi name and password right in the menu header for instant one-tap copying.' },
+                { name: '7-Day Live Working Hours', desc: 'Monday–Sunday schedule with real-time Open/Closed status synced to Baku time.' },
+                { name: 'Print-Ready Table QR Cards', desc: 'High-resolution PNG, vector SVG, and A6 print cards styled with your logo and brand colors.' },
+                { name: 'Mobile Admin Panel & Live Analytics', desc: 'Unlimited items, 5-min Excel/PDF import, daily view trends, top dishes, and instant price updates.' },
               ],
             },
             faq: {
               kicker: 'FAQ',
               title: 'Frequently asked questions',
               items: [
+                {
+                  q: 'How much does Qrinova cost and are all features included?',
+                  a: 'Every plan includes 100% of Qrinova features (AI assistant, 4 languages, 6 holiday calendar designs, Smart Google Maps ratings, Wi-Fi, working hours, and Admin Panel). Pricing is 25 ₼ for 1 month, 65 ₼ (regularly 75 ₼) for 3 months, and 250 ₼ (regularly 300 ₼ — 2 months free) for a full year.',
+                },
                 {
                   q: 'How does the Qrinova AI ordering assistant work?',
                   a: 'Qrinova AI recommends dishes and pairings grounded strictly in your live menu items and real prices. Guests can tap quick questions, add suggestions to their Waiter List, and display a clean large-print order summary to your staff.',
@@ -5390,7 +6092,7 @@
                 },
                 {
                   q: 'How does Smart Guest Rating (4–5★ vs 1–3★) work?',
-                  a: 'When a guest selects 4 or 5 stars, they are prompted to share their review directly on your Google Maps page. If they pick 1–3 stars, a private form captures their feedback directly inside your Admin Panel.',
+                  a: 'Guests pick a rating, write an optional review, and tap a single Submit button: 4–5★ automatically copies their review and opens your Google Maps page, while 1–3★ silently routes the feedback into your Admin Panel Statistics and Reviews.',
                 },
                 {
                   q: 'Which languages are supported, including Arabic?',
@@ -5562,17 +6264,16 @@
           },
           ratingSheet: {
             title: 'قيّم تجربتك معنا',
-            subtitle: 'اختر من 1 إلى 5 نجوم لمعاينة التوجيه الذكي',
+            subtitle: 'اختر النجوم واكتب رأيك واضغط إرسال — يتم التوجيه تلقائياً في الخلفية',
             hint: 'اضغط على النجوم أعلاه',
-            highTitle: '4–5★ ← التوجيه إلى Google Maps!',
-            highSub: 'يتم توجيه الضيوف السعداء مباشرة إلى صفحة Google Maps لرفع تقييم مطعمك.',
-            highBtn: 'شارك على Google Maps (معاينة) ←',
-            lowTitle: '1–3★ ← ملاحظة خاصة للإدارة فقط',
-            lowSub: 'تصل الملاحظات مباشرة إلى لوحة إدارة المطعم بشكل خاص دون نشرها علناً.',
             tags: ['الطعام', 'الخدمة', 'السرعة', 'الأجواء'],
-            sendBtn: 'إرسال للإدارة (معاينة)',
-            sentTitle: 'تم حفظ ملاحظتك في لوحة الإدارة!',
-            sentSub: 'يتلقى المدير التنبيه فوراً لتحسين التجربة.',
+            commentPlaceholder: 'شاركنا تجربتك...',
+            sendBtn: 'إرسال',
+            sentHighTitle: '4–5★ ← التوجيه المباشر إلى Google Maps!',
+            sentHighSub: 'تم الحفظ في الخلفية وتوجيه الضيف مباشرة إلى صفحة التقييم على خرائط Google.',
+            sentHighCopiedSub: 'تم نسخ نص التقييم تلقائياً وتوجيه الضيف مباشرة إلى صفحة خرائط Google.',
+            sentLowTitle: '1–3★ ← حُفظ في إحصائيات لوحة الإدارة!',
+            sentLowSub: 'يرى الضيف رسالة شكر هادئة بينما تصل الملاحظة مباشرة إلى إحصائيات وملاحظات الإدارة.',
           },
         };
 
@@ -5816,11 +6517,392 @@
           waiterList: {},
           demoRating: 0,
           demoRatingTags: [],
-          demoRatingSent: false,
-          billing: 'annual',
-          selectedPlan: 'pro',
+          demoRatingComment: '',
+          demoRatingOutcome: '',
+          demoRatingCopied: false,
+          demoSeasonIdx: 0,
+          demoSeasonAuto: true,
+          selectedPlan: 'annual_12',
           openFaq: 0,
         };
+
+        const DEMO_SEASON_ORDER = ['new_year', 'novruz', 'valentine', 'spring', 'autumn', 'halloween'];
+
+        const DEMO_SEASON_META = {
+          new_year: {
+            accent: '#F3D184',
+            accentLight: '#A87D2D',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(232,243,255,0.16) 0%, rgba(243,209,132,0.10) 45%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(196,152,72,0.16) 0%, rgba(168,204,236,0.14) 48%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Yeni il', ru: 'Новый год', en: 'New Year', ar: 'رأس السنة' },
+            greeting: { az: 'Yeni iliniz mübarək', ru: 'С Новым годом', en: 'Season’s Greetings', ar: 'عام جديد سعيد' },
+            dates: { az: '10 Dek – 15 Yan', ru: '10 дек – 15 янв', en: 'Dec 10 – Jan 15', ar: '10 ديسمبر – 15 يناير' },
+            particles: ['#FFFFFF', '#F3D184', '#DCEEFF'],
+            shape: 'circle',
+          },
+          novruz: {
+            accent: '#68C98F',
+            accentLight: '#267A4A',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(79,181,123,0.18) 0%, rgba(240,197,101,0.11) 46%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(56,154,98,0.15) 0%, rgba(214,165,68,0.12) 48%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Novruz', ru: 'Новруз', en: 'Novruz', ar: 'نوروز' },
+            greeting: { az: 'Novruz bayramınız mübarək', ru: 'С праздником Новруз', en: 'Happy Novruz', ar: 'نوروز مبارك' },
+            dates: { az: '10 Mar – 28 Mar', ru: '10 мар – 28 мар', en: 'Mar 10 – Mar 28', ar: '10 – 28 مارس' },
+            particles: ['#68C98F', '#F3CE78', '#E88B44'],
+            shape: 'petal',
+          },
+          valentine: {
+            accent: '#F090A6',
+            accentLight: '#B84763',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(229,138,158,0.19) 0%, rgba(243,200,164,0.10) 46%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(217,107,132,0.15) 0%, rgba(226,174,132,0.12) 46%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Sevgililər', ru: '14 Февраля', en: 'Valentine’s', ar: 'عيد الحب' },
+            greeting: { az: 'Sevgililər günü', ru: 'С Днём влюблённых', en: 'Happy Valentine’s', ar: 'عيد حب سعيد' },
+            dates: { az: '7 Fev – 16 Fev', ru: '7 фев – 16 фев', en: 'Feb 7 – Feb 16', ar: '7 – 16 فبراير' },
+            particles: ['#F090A6', '#D95374', '#F5C9A8'],
+            shape: 'petal',
+          },
+          spring: {
+            accent: '#F4A9C2',
+            accentLight: '#BA5C7D',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(244,169,194,0.18) 0%, rgba(146,211,168,0.10) 48%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(235,146,178,0.16) 0%, rgba(124,194,148,0.12) 48%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Bahar', ru: 'Весна', en: 'Spring', ar: 'الربيع' },
+            greeting: { az: 'Bahar mövsümü', ru: 'Весенний сезон', en: 'Spring Edition', ar: 'موسم الربيع' },
+            dates: { az: '1 Apr – 20 May', ru: '1 апр – 20 мая', en: 'Apr 1 – May 20', ar: '1 أبريل – 20 مايو' },
+            particles: ['#FBD1DF', '#F4A9C2', '#A6DFB9'],
+            shape: 'petal',
+          },
+          autumn: {
+            accent: '#E39A54',
+            accentLight: '#B05A24',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(227,154,84,0.18) 0%, rgba(186,74,42,0.11) 48%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(210,124,52,0.16) 0%, rgba(176,78,42,0.11) 48%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Payız', ru: 'Осень', en: 'Autumn', ar: 'الخريف' },
+            greeting: { az: 'Payız atmosferi', ru: 'Осенний сезон', en: 'Autumn Edition', ar: 'أجواء الخريف' },
+            dates: { az: '20 Sen – 20 Noy', ru: '20 сен – 20 ноя', en: 'Sep 20 – Nov 20', ar: '20 سبتمبر – 20 نوفمبر' },
+            particles: ['#E39A54', '#C45328', '#F2C97D'],
+            shape: 'leaf',
+          },
+          halloween: {
+            accent: '#F4A242',
+            accentLight: '#B85418',
+            glowDark: 'radial-gradient(72% 36% at 50% 0%, rgba(235,140,52,0.20) 0%, rgba(124,52,168,0.12) 50%, rgba(0,0,0,0) 78%)',
+            glowLight: 'radial-gradient(72% 36% at 50% 0%, rgba(214,110,32,0.17) 0%, rgba(145,75,185,0.10) 50%, rgba(255,255,255,0) 78%)',
+            label: { az: 'Halloween', ru: 'Хэллоуин', en: 'Halloween', ar: 'هالوين' },
+            greeting: { az: 'Halloween gecəsi', ru: 'Атмосфера Хэллоуина', en: 'Halloween Edition', ar: 'أمسية الهالوين' },
+            dates: { az: '23 Okt – 2 Noy', ru: '23 окт – 2 ноя', en: 'Oct 23 – Nov 2', ar: '23 أكتوبر – 2 نوفمبر' },
+            particles: ['#F4A242', '#FFCA6B', '#B37CE8'],
+            shape: 'circle',
+          },
+        };
+
+        function buildDemoEdgeSvg(seasonId, vertical) {
+          const steps = vertical ? 8 : 5;
+          const stepLen = 80;
+          const totalLen = steps * stepLen;
+          const vb = vertical ? '0 0 14 ' + totalLen : '0 0 ' + totalLen + ' 14';
+          let chunks = '';
+
+          for (let i = 0; i < steps; i++) {
+            const p = i * stepLen;
+            const tr = vertical
+              ? 'translate(14,' + p + ') rotate(90)'
+              : 'translate(' + p + ',0)';
+
+            if (seasonId === 'new_year') {
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 2 Q20 6 40 3 Q60 6 80 2" stroke="#1E6241" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.88" />' +
+                '<path d="M6 1 L13 7 L20 2 M30 1 L38 7.5 L46 2 M56 1 L64 7 L72 2" stroke="#3EA370" stroke-width="1.05" fill="none" stroke-linecap="round" opacity="0.82" />' +
+                '<path d="M11 4.5 Q14 3.5 17 5 M39 5 Q42 4 45 5.5 M63 4.5 Q66 3.5 69 5" stroke="#EEF7FF" stroke-width="0.95" stroke-linecap="round" opacity="0.82" fill="none" />' +
+                '<circle cx="25" cy="7.2" r="1.8" fill="#D12642" />' +
+                '<circle cx="57" cy="6.8" r="1.65" fill="#E9C265" />' +
+                '<g class="psf-twinkle-a"><circle cx="14" cy="7.5" r="3.1" fill="#FFD97D" opacity="0.34" /><circle cx="14" cy="7.5" r="1.05" fill="#FFFDF4" /></g>' +
+                '<g class="psf-twinkle-b"><circle cx="43" cy="7.8" r="3.2" fill="#FFCA58" opacity="0.32" /><circle cx="43" cy="7.8" r="1.05" fill="#FFFDF4" /></g>' +
+                '<g class="psf-twinkle-a"><circle cx="70" cy="7.2" r="2.8" fill="#FFE69E" opacity="0.32" /><circle cx="70" cy="7.2" r="0.95" fill="#FFFDF4" /></g>' +
+                '</g>';
+            } else if (seasonId === 'novruz') {
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 3 Q20 6.5 40 3.5 Q60 6.5 80 3" stroke="#2D8B56" stroke-width="1.4" fill="none" opacity="0.85" />' +
+                '<path d="M8 1 Q11 6 13 9 M22 1 Q25 6.5 27 9.2 M38 1 Q41 6 43 9 M54 1 Q57 6.5 59 9 M70 1 Q73 6 75 8.8" stroke="#62D48F" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.85" />' +
+                '<path d="M0 4.5 Q20 7.5 40 4.5 Q60 2 80 4.5" stroke="#DF3B4B" stroke-width="1.1" fill="none" opacity="0.85" />' +
+                '<path d="M0 5.6 Q20 8.5 40 5.6 Q60 3 80 5.6" stroke="#F4CD6C" stroke-width="0.65" fill="none" opacity="0.85" />' +
+                '<g class="psf-twinkle-a"><circle cx="28" cy="7.2" r="2.8" fill="#F4CD6C" opacity="0.36" /><circle cx="28" cy="7.2" r="1.0" fill="#FFF9E0" /></g>' +
+                '<g class="psf-twinkle-b"><circle cx="62" cy="7.2" r="2.8" fill="#7CE8A8" opacity="0.34" /><circle cx="62" cy="7.2" r="1.0" fill="#FFFFFF" /></g>' +
+                '</g>';
+            } else if (seasonId === 'valentine') {
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 3.2 Q20 7 40 3.8 Q60 7 80 3.2" stroke="#9B3252" stroke-width="1.05" fill="none" opacity="0.78" />' +
+                '<path d="M0 4.4 Q20 8 40 4.8 Q60 8 80 4.4" stroke="#F5C9A8" stroke-width="0.55" fill="none" opacity="0.62" />' +
+                '<ellipse cx="18" cy="6.2" rx="3.1" ry="1.5" transform="rotate(-18 18 6.2)" fill="#356B4B" opacity="0.88" />' +
+                '<circle cx="25" cy="6.6" r="2.6" fill="#D94369" /><circle cx="25" cy="6.6" r="1.25" fill="#FFBCD0" />' +
+                '<ellipse cx="54" cy="6.2" rx="3.1" ry="1.5" transform="rotate(16 54 6.2)" fill="#356B4B" opacity="0.88" />' +
+                '<circle cx="62" cy="6.4" r="2.3" fill="#E86284" /><circle cx="62" cy="6.4" r="1.1" fill="#FFD8E3" />' +
+                '<g class="psf-twinkle-a"><circle cx="43" cy="7.2" r="2.9" fill="#F8D2B5" opacity="0.38" /><circle cx="43" cy="7.2" r="1.0" fill="#FFF8F2" /></g>' +
+                '</g>';
+            } else if (seasonId === 'spring') {
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 2.8 Q22 6.5 44 3.6 Q64 2 80 4.5" stroke="#7A5344" stroke-width="1.15" fill="none" stroke-linecap="round" opacity="0.8" />' +
+                '<ellipse cx="14" cy="6.2" rx="2.9" ry="1.4" transform="rotate(-22 14 6.2)" fill="#62B882" opacity="0.88" />' +
+                '<ellipse cx="50" cy="6.2" rx="2.9" ry="1.4" transform="rotate(20 50 6.2)" fill="#74C992" opacity="0.88" />' +
+                '<g transform="translate(27,6.8)"><circle cx="0" cy="-1.9" r="1.55" fill="#FBD6E3" /><circle cx="1.8" cy="-0.5" r="1.55" fill="#F7B7CE" /><circle cx="1.1" cy="1.5" r="1.55" fill="#FBD6E3" /><circle cx="-1.1" cy="1.5" r="1.55" fill="#F7B7CE" /><circle cx="-1.8" cy="-0.5" r="1.55" fill="#FBD6E3" /><circle cx="0" cy="0" r="0.85" fill="#F4CC6A" /></g>' +
+                '<g transform="translate(65,6.4)"><circle cx="0" cy="-1.6" r="1.35" fill="#F7B7CE" /><circle cx="1.6" cy="-0.4" r="1.35" fill="#FBD6E3" /><circle cx="1.0" cy="1.3" r="1.35" fill="#F7B7CE" /><circle cx="-1.0" cy="1.3" r="1.35" fill="#FBD6E3" /><circle cx="-1.6" cy="-0.4" r="1.35" fill="#F7B7CE" /><circle cx="0" cy="0" r="0.72" fill="#F4CC6A" /></g>' +
+                '<g class="psf-twinkle-b"><circle cx="44" cy="6.6" r="2.6" fill="#FFE6EF" opacity="0.42" /><circle cx="44" cy="6.6" r="0.9" fill="#FFFFFF" /></g>' +
+                '</g>';
+            } else if (seasonId === 'autumn') {
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 3 Q20 6.5 40 3.5 Q60 6.5 80 3" stroke="#85451D" stroke-width="1.15" fill="none" opacity="0.82" />' +
+                '<path d="M10 6 L14 2.5 L18 6.5 L16 9.6 L12 9.6 Z" fill="#C95226" opacity="0.92" />' +
+                '<path d="M35 6.4 L39.5 2.8 L44 6.8 L41.5 9.8 L37 9.8 Z" fill="#E89F48" opacity="0.92" />' +
+                '<path d="M60 6 L64.5 2.5 L69 6.5 L66.5 9.6 L62 9.6 Z" fill="#AD3720" opacity="0.92" />' +
+                '<g class="psf-twinkle-a"><circle cx="52" cy="7.0" r="2.8" fill="#F5C470" opacity="0.36" /><circle cx="52" cy="7.0" r="0.95" fill="#FFF5DC" /></g>' +
+                '</g>';
+            } else {
+              // halloween — gossamer web wisps + thin enchanted plum-amber vine (clean, airy edges; hero pumpkin sits bottom-left!)
+              chunks +=
+                '<g transform="' + tr + '" class="psf-sway">' +
+                '<path d="M0 1 L12 9 M0 5 L8 9 M5 0 L11 6" stroke="rgba(220,206,255,0.28)" stroke-width="0.65" fill="none" />' +
+                '<path d="M0 3.2 Q20 7.2 40 3.8 Q60 7.2 80 3.2" stroke="#4D2970" stroke-width="1.15" fill="none" opacity="0.85" />' +
+                '<path d="M0 4.4 Q20 8.2 40 4.8 Q60 8.2 80 4.4" stroke="#D97224" stroke-width="0.6" fill="none" opacity="0.65" />' +
+                '<path d="M26 6.4 C24 4.2 21 3.8 18.5 5.4 C20 6 21 7 21.5 8 C23 6.8 24.5 6.8 26 7.5 C27.5 6.8 29 6.8 30.5 8 C31 7 32 6 33.5 5.4 C31 3.8 28 4.2 26 6.4 Z" fill="#2A163D" stroke="#C9B3FF" stroke-width="0.35" opacity="0.9" />' +
+                '<g class="psf-twinkle-a"><circle cx="48" cy="7.2" r="3.1" fill="#FFAE38" opacity="0.38" /><circle cx="48" cy="7.2" r="1.05" fill="#FFF8D6" /></g>' +
+                '<g class="psf-twinkle-b"><circle cx="68" cy="6.8" r="2.7" fill="#C084FC" opacity="0.34" /><circle cx="68" cy="6.8" r="0.95" fill="#F5E6FF" /></g>' +
+                '</g>';
+            }
+          }
+
+          return (
+            '<svg viewBox="' +
+            vb +
+            '" preserveAspectRatio="none" aria-hidden="true">' +
+            chunks +
+            '</svg>'
+          );
+        }
+
+        function buildDemoHalloweenPumpkinHtml() {
+          return (
+            '<div class="psf-pumpkin-corner" aria-hidden="true">' +
+            '<svg viewBox="-34 -34 68 68" style="display:block;width:100%;height:100%;overflow:visible;">' +
+            '<defs>' +
+            '<radialGradient id="demoHwHalo" cx="50%" cy="54%" r="50%">' +
+            '<stop offset="0%" stop-color="#FFB84D" stop-opacity="0.58"/>' +
+            '<stop offset="58%" stop-color="#E6701A" stop-opacity="0.2"/>' +
+            '<stop offset="100%" stop-color="#B8440A" stop-opacity="0"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="demoHwBody" cx="36%" cy="28%" r="74%">' +
+            '<stop offset="0%" stop-color="#FFA94D"/>' +
+            '<stop offset="48%" stop-color="#D45B18"/>' +
+            '<stop offset="100%" stop-color="#722308"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="demoHwSide" cx="50%" cy="34%" r="70%">' +
+            '<stop offset="0%" stop-color="#DF6E24"/>' +
+            '<stop offset="62%" stop-color="#9C3910"/>' +
+            '<stop offset="100%" stop-color="#581A06"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="demoHwFlame" cx="50%" cy="50%" r="55%">' +
+            '<stop offset="0%" stop-color="#FFFFFF"/>' +
+            '<stop offset="48%" stop-color="#FFE07D"/>' +
+            '<stop offset="100%" stop-color="#F0831F"/>' +
+            '</radialGradient>' +
+            '</defs>' +
+            '<g class="psf-sway">' +
+            '<circle cx="0" cy="4" r="32" fill="url(#demoHwHalo)" class="psf-pumpkin-glow"/>' +
+            '<ellipse cx="0" cy="21" rx="18" ry="3.8" fill="#000000" opacity="0.45"/>' +
+            '<path d="M-2.5 -14.5 C-4.2 -23.5 3.2 -27.5 8.5 -25.2 C5.2 -21.8 3.0 -18.8 2.8 -14 Z" fill="#56692C" stroke="#2B3614" stroke-width="1" stroke-linejoin="round"/>' +
+            '<path d="M4.5 -17.5 C9.5 -20.5 14.5 -18.5 14 -14.2 C13.5 -11.5 10.5 -12.2 11.2 -14.4" fill="none" stroke="#6C8238" stroke-width="1.25" stroke-linecap="round"/>' +
+            '<ellipse cx="-12.5" cy="3" rx="10.4" ry="15.2" fill="url(#demoHwSide)" stroke="#4C1705" stroke-width="0.6"/>' +
+            '<ellipse cx="12.5" cy="3" rx="10.4" ry="15.2" fill="url(#demoHwSide)" stroke="#4C1705" stroke-width="0.6"/>' +
+            '<ellipse cx="-6.0" cy="3" rx="10.4" ry="16.6" fill="url(#demoHwBody)"/>' +
+            '<ellipse cx="6.0" cy="3" rx="10.4" ry="16.6" fill="url(#demoHwBody)"/>' +
+            '<ellipse cx="0" cy="3" rx="9.2" ry="17.5" fill="url(#demoHwBody)"/>' +
+            '<g class="psf-pumpkin-glow">' +
+            '<polygon points="-10.2,-2.2 -3.2,-3.6 -6.6,2.8" fill="url(#demoHwFlame)"/>' +
+            '<polygon points="10.2,-2.2 3.2,-3.6 6.6,2.8" fill="url(#demoHwFlame)"/>' +
+            '<polygon points="0,1.2 -2.3,5.0 2.3,5.0" fill="url(#demoHwFlame)"/>' +
+            '<path d="M-12.2 7.2 L-7.8 11.8 L-4.5 8.8 L0 12.8 L4.5 8.8 L7.8 11.8 L12.2 7.2 C9.2 14.4 4.4 16.4 0 16.4 C-4.4 16.4 -9.2 14.4 -12.2 7.2 Z" fill="url(#demoHwFlame)"/>' +
+            '</g>' +
+            '</g>' +
+            '</svg>' +
+            '</div>'
+          );
+        }
+
+        function buildDemoParticlesHtml(meta) {
+          const specs = [
+            { x: 14, size: 5, dur: 6.8, delay: -1.2, drift: 16, rot: 140 },
+            { x: 34, size: 6, dur: 8.2, delay: -3.5, drift: -14, rot: -160 },
+            { x: 56, size: 4.5, dur: 7.4, delay: -2.1, drift: 12, rot: 180 },
+            { x: 76, size: 5.5, dur: 8.8, delay: -5.0, drift: -18, rot: -130 },
+            { x: 88, size: 5, dur: 7.1, delay: -0.6, drift: 10, rot: 120 },
+          ];
+          return specs
+            .map(function (sp, idx) {
+              const color = meta.particles[idx % meta.particles.length];
+              const radius =
+                meta.shape === 'circle'
+                  ? '50%'
+                  : meta.shape === 'leaf'
+                    ? '2px 80% 2px 80%'
+                    : '70% 10% 70% 10%';
+              return (
+                '<span class="psf-particle" style="--psf-x:' +
+                sp.x +
+                '%;--psf-size:' +
+                sp.size +
+                'px;--psf-dur:' +
+                sp.dur +
+                's;--psf-delay:' +
+                sp.delay +
+                's;--psf-drift:' +
+                sp.drift +
+                'px;--psf-rot:' +
+                sp.rot +
+                'deg;background:' +
+                color +
+                ';border-radius:' +
+                radius +
+                ';box-shadow:0 0 6px ' +
+                color +
+                ';"></span>'
+              );
+            })
+            .join('');
+        }
+
+        let demoSeasonTimer = null;
+        let lastRenderedSeasonKey = '';
+
+        function renderDemoSeasonOverlay(forceAnimate) {
+          const seasonId = DEMO_SEASON_ORDER[state.demoSeasonIdx] || 'new_year';
+          const meta = DEMO_SEASON_META[seasonId];
+          const isLight = state.demoTheme === 'bistro-light';
+          const frameEl = document.getElementById('phone-seasonal-frame');
+          const kickerEl = document.getElementById('phone-season-kicker');
+          const c = CONTENT[state.lang].demo;
+
+          // Update left-column seasonal controls
+          const labelEl = document.getElementById('demo-season-label');
+          if (labelEl && c.seasonLabel) labelEl.textContent = c.seasonLabel;
+
+          const autoBtn = document.getElementById('demo-season-auto-btn');
+          if (autoBtn) {
+            autoBtn.textContent = state.demoSeasonAuto ? c.seasonAutoOn : c.seasonAutoOff;
+            autoBtn.classList.toggle('is-auto', state.demoSeasonAuto);
+            autoBtn.onclick = function () {
+              state.demoSeasonAuto = !state.demoSeasonAuto;
+              restartDemoSeasonTimer();
+              renderDemoSeasonOverlay(false);
+            };
+          }
+
+          const progressEl = document.getElementById('demo-season-progress');
+          if (progressEl) {
+            progressEl.classList.remove('is-running');
+            if (state.demoSeasonAuto) {
+              progressEl.style.transform = '';
+              void progressEl.offsetWidth;
+              progressEl.classList.add('is-running');
+            } else {
+              progressEl.style.transform = 'scaleX(1)';
+            }
+          }
+
+          const btnBox = document.getElementById('demo-season-buttons');
+          if (btnBox) {
+            btnBox.innerHTML = DEMO_SEASON_ORDER.map(function (id, idx) {
+              const m = DEMO_SEASON_META[id];
+              const lbl = (m.label && m.label[state.lang]) || m.label.az;
+              return (
+                '<button type="button" class="seg-btn' +
+                (idx === state.demoSeasonIdx ? ' active' : '') +
+                '" data-demo-season="' +
+                idx +
+                '">' +
+                esc(lbl) +
+                '</button>'
+              );
+            }).join('');
+            btnBox.querySelectorAll('[data-demo-season]').forEach(function (btn) {
+              btn.onclick = function () {
+                state.demoSeasonIdx = Number(btn.getAttribute('data-demo-season')) || 0;
+                state.demoSeasonAuto = false;
+                restartDemoSeasonTimer();
+                renderDemoSeasonOverlay(true);
+              };
+            });
+          }
+
+          if (kickerEl) {
+            const greet = (meta.greeting && meta.greeting[state.demoLang]) || meta.greeting.az;
+            const dateStr = (meta.dates && meta.dates[state.demoLang]) || meta.dates.az;
+            kickerEl.style.color = isLight ? meta.accentLight : meta.accent;
+            kickerEl.innerHTML =
+              '<span>' + esc(greet) + '</span>' +
+              '<span class="phone-season-dates">' + esc(dateStr) + '</span>';
+          }
+
+          const renderKey = seasonId + '|' + (isLight ? 'L' : 'D');
+          if (!frameEl || (renderKey === lastRenderedSeasonKey && !forceAnimate)) return;
+          lastRenderedSeasonKey = renderKey;
+
+          const topSvg = buildDemoEdgeSvg(seasonId, false);
+          const sideSvg = buildDemoEdgeSvg(seasonId, true);
+          const glow = isLight ? meta.glowLight : meta.glowDark;
+          const particlesHtml = buildDemoParticlesHtml(meta);
+          const pumpkinHtml = seasonId === 'halloween' ? buildDemoHalloweenPumpkinHtml() : '';
+
+          const layerHtml =
+            '<div class="psf-layer is-fading">' +
+            '<div class="psf-ambient-glow" style="background:' + glow + ';"></div>' +
+            '<div class="psf-edge psf-edge-top">' + topSvg + '</div>' +
+            '<div class="psf-edge psf-edge-bottom">' + topSvg + '</div>' +
+            '<div class="psf-edge psf-edge-left">' + sideSvg + '</div>' +
+            '<div class="psf-edge psf-edge-right">' + sideSvg + '</div>' +
+            pumpkinHtml +
+            particlesHtml +
+            '</div>';
+
+          frameEl.innerHTML = layerHtml;
+          const layer = frameEl.querySelector('.psf-layer');
+          if (layer) {
+            window.requestAnimationFrame(function () {
+              layer.classList.remove('is-fading');
+            });
+          }
+
+          // Sync our in-phone AI companion's holiday hat (Santa hat, Halloween witch hat, etc.)
+          if (typeof updateAiFab === 'function') updateAiFab();
+        }
+
+        function isAnyDemoSheetOpen() {
+          return Boolean(
+            state.ratingOpen ||
+              state.wifiOpen ||
+              state.hoursOpen ||
+              state.aiOpen ||
+              state.selectedDishId ||
+              state.activeStoryIdx !== null,
+          );
+        }
+
+        function restartDemoSeasonTimer() {
+          if (demoSeasonTimer) {
+            window.clearInterval(demoSeasonTimer);
+            demoSeasonTimer = null;
+          }
+          if (!state.demoSeasonAuto) return;
+          demoSeasonTimer = window.setInterval(function () {
+            if (document.hidden || isAnyDemoSheetOpen()) return;
+            state.demoSeasonIdx = (state.demoSeasonIdx + 1) % DEMO_SEASON_ORDER.length;
+            renderDemoSeasonOverlay(true);
+          }, 3000);
+        }
 
         function esc(str) {
           return String(str)
@@ -5947,12 +7029,13 @@
           if (!fab) return;
           const mCopy = getDemoCopy();
           const count = getWaiterCount();
+          const activeSeason = DEMO_SEASON_ORDER[state.demoSeasonIdx] || 'new_year';
           const miniRobotSvg =
             window.QrinovaRobot3D && typeof window.QrinovaRobot3D.createFallbackSvg === 'function'
-              ? window.QrinovaRobot3D.createFallbackSvg(22)
+              ? window.QrinovaRobot3D.createFallbackSvg(28, activeSeason)
               : '✦';
           fab.innerHTML =
-            '<span style="display:inline-flex;align-items:center;">' + miniRobotSvg + '</span>' +
+            '<span class="phone-ai-avatar">' + miniRobotSvg + '</span>' +
             '<span>' + esc(mCopy.aiBtn) + '</span>' +
             (count > 0 ? '<span class="phone-ai-badge">' + count + '</span>' : '');
         }
@@ -6277,7 +7360,17 @@
           }
         }
 
+        let demoStoryTimer = null;
+
+        function clearDemoStoryTimer() {
+          if (demoStoryTimer) {
+            window.clearTimeout(demoStoryTimer);
+            demoStoryTimer = null;
+          }
+        }
+
         function renderStoryOverlay() {
+          clearDemoStoryTimer();
           const overlay = document.getElementById('story-overlay');
           if (state.activeStoryIdx === null || !DEMO_STORIES[state.activeStoryIdx]) {
             overlay.classList.remove('open');
@@ -6286,13 +7379,22 @@
           const st = DEMO_STORIES[state.activeStoryIdx];
           const mCopy = getDemoCopy();
           const barsHtml = DEMO_STORIES.map(function (_, idx) {
-            const w = idx <= state.activeStoryIdx ? '100%' : '0%';
-            return '<div class="story-progress-seg"><div class="story-progress-fill" style="width:' + w + '"></div></div>';
+            if (idx < state.activeStoryIdx) {
+              return '<div class="story-progress-seg"><div class="story-progress-fill" style="transform:scaleX(1);"></div></div>';
+            }
+            if (idx === state.activeStoryIdx) {
+              return '<div class="story-progress-seg"><div class="story-progress-fill is-active"></div></div>';
+            }
+            return '<div class="story-progress-seg"><div class="story-progress-fill" style="transform:scaleX(0);"></div></div>';
           }).join('');
 
           overlay.innerHTML =
             '<img class="story-overlay-bg" src="' + esc(st.img) + '" alt="' + esc(st.title[state.demoLang]) + '" referrerpolicy="no-referrer" />' +
             '<div class="story-overlay-scrim"></div>' +
+            '<div class="story-tap-zones">' +
+            '<button type="button" class="story-tap-zone" id="story-prev-zone" aria-label="Previous"></button>' +
+            '<button type="button" class="story-tap-zone" id="story-next-zone" aria-label="Next"></button>' +
+            '</div>' +
             '<div class="story-overlay-top">' +
             '<div class="story-progress-bars">' + barsHtml + '</div>' +
             '<div class="story-head-row">' +
@@ -6308,16 +7410,16 @@
             '</div></div>';
 
           overlay.classList.add('open');
-          document.getElementById('story-close-btn').onclick = function () {
-            state.activeStoryIdx = null;
+
+          const goPrev = function () {
+            if (state.activeStoryIdx > 0) {
+              state.activeStoryIdx -= 1;
+            } else {
+              state.activeStoryIdx = 0;
+            }
             renderStoryOverlay();
           };
-          document.getElementById('story-jump-btn').onclick = function () {
-            state.demoCat = st.cat;
-            state.activeStoryIdx = null;
-            renderDemo();
-          };
-          document.getElementById('story-next-btn').onclick = function () {
+          const goNext = function () {
             if (state.activeStoryIdx + 1 < DEMO_STORIES.length) {
               state.activeStoryIdx += 1;
             } else {
@@ -6325,6 +7427,22 @@
             }
             renderStoryOverlay();
           };
+
+          document.getElementById('story-close-btn').onclick = function () {
+            state.activeStoryIdx = null;
+            renderStoryOverlay();
+          };
+          document.getElementById('story-jump-btn').onclick = function () {
+            clearDemoStoryTimer();
+            state.demoCat = st.cat;
+            state.activeStoryIdx = null;
+            renderDemo();
+          };
+          document.getElementById('story-next-btn').onclick = goNext;
+          document.getElementById('story-prev-zone').onclick = goPrev;
+          document.getElementById('story-next-zone').onclick = goNext;
+
+          demoStoryTimer = window.setTimeout(goNext, 4500);
         }
 
         function renderRatingSheet() {
@@ -6353,21 +7471,19 @@
             .join('');
 
           let bodyHtml = '<p class="sheet-meta" style="text-align:center;margin-top:8px;">' + esc(rs.hint) + '</p>';
-          if (state.demoRatingSent) {
+          if (state.demoRatingOutcome === 'high') {
             bodyHtml =
               '<div class="rating-route-box high">' +
-              '<p class="rating-route-title">✓ ' + esc(rs.sentTitle) + '</p>' +
-              '<p class="rating-route-sub">' + esc(rs.sentSub) + '</p>' +
+              '<p class="rating-route-title">✓ ' + esc(rs.sentHighTitle) + '</p>' +
+              '<p class="rating-route-sub">' + esc(state.demoRatingCopied ? rs.sentHighCopiedSub : rs.sentHighSub) + '</p>' +
               '</div>';
-          } else if (state.demoRating >= 4) {
+          } else if (state.demoRatingOutcome === 'low') {
             bodyHtml =
-              '<div class="rating-route-box high">' +
-              '<p class="rating-route-title">' + esc(rs.highTitle) + '</p>' +
-              '<p class="rating-route-sub">' + esc(rs.highSub) + '</p>' +
-              '<button type="button" class="sheet-done-btn" style="margin-top:10px;" id="rating-done-high">' +
-              esc(rs.highBtn) +
-              '</button></div>';
-          } else if (state.demoRating >= 1 && state.demoRating <= 3) {
+              '<div class="rating-route-box low">' +
+              '<p class="rating-route-title">✓ ' + esc(rs.sentLowTitle) + '</p>' +
+              '<p class="rating-route-sub">' + esc(rs.sentLowSub) + '</p>' +
+              '</div>';
+          } else if (state.demoRating >= 1 && state.demoRating <= 5) {
             const tagsHtml = rs.tags
               .map(function (tg) {
                 const isSel = state.demoRatingTags.indexOf(tg) !== -1;
@@ -6383,11 +7499,14 @@
               })
               .join('');
             bodyHtml =
-              '<div class="rating-route-box low">' +
-              '<p class="rating-route-title">' + esc(rs.lowTitle) + '</p>' +
-              '<p class="rating-route-sub">' + esc(rs.lowSub) + '</p>' +
-              '<div class="rating-tags-wrap">' + tagsHtml + '</div>' +
-              '<button type="button" class="sheet-done-btn" style="margin-top:10px;" id="rating-send-low">' +
+              '<div class="rating-route-box">' +
+              '<div class="rating-tags-wrap" style="margin-top:0;">' + tagsHtml + '</div>' +
+              '<textarea id="rating-comment-box" class="rating-comment-input" maxlength="400" placeholder="' +
+              esc(rs.commentPlaceholder) +
+              '">' +
+              esc(state.demoRatingComment) +
+              '</textarea>' +
+              '<button type="button" class="sheet-done-btn" style="margin-top:10px;" id="rating-send-unified">' +
               esc(rs.sendBtn) +
               '</button></div>';
           }
@@ -6408,20 +7527,27 @@
             state.ratingOpen = false;
             state.demoRating = 0;
             state.demoRatingTags = [];
-            state.demoRatingSent = false;
+            state.demoRatingComment = '';
+            state.demoRatingOutcome = '';
+            state.demoRatingCopied = false;
             renderRatingSheet();
           };
           document.getElementById('rating-close-x').onclick = closeRating;
           document.getElementById('rating-close-btn').onclick = closeRating;
           sheet.querySelectorAll('[data-rate-star]').forEach(function (btn) {
             btn.onclick = function () {
+              const inp = document.getElementById('rating-comment-box');
+              if (inp) state.demoRatingComment = inp.value;
               state.demoRating = Number(btn.getAttribute('data-rate-star'));
-              state.demoRatingSent = false;
+              state.demoRatingOutcome = '';
+              state.demoRatingCopied = false;
               renderRatingSheet();
             };
           });
           sheet.querySelectorAll('[data-rate-tag]').forEach(function (btn) {
             btn.onclick = function () {
+              const inp = document.getElementById('rating-comment-box');
+              if (inp) state.demoRatingComment = inp.value;
               const tg = btn.getAttribute('data-rate-tag');
               const idx = state.demoRatingTags.indexOf(tg);
               if (idx === -1) state.demoRatingTags.push(tg);
@@ -6429,12 +7555,22 @@
               renderRatingSheet();
             };
           });
-          const highBtn = document.getElementById('rating-done-high');
-          if (highBtn) highBtn.onclick = closeRating;
-          const lowBtn = document.getElementById('rating-send-low');
-          if (lowBtn) {
-            lowBtn.onclick = function () {
-              state.demoRatingSent = true;
+          const sendBtn = document.getElementById('rating-send-unified');
+          if (sendBtn) {
+            sendBtn.onclick = function () {
+              const inp = document.getElementById('rating-comment-box');
+              const note = inp ? inp.value.trim() : state.demoRatingComment.trim();
+              state.demoRatingComment = note;
+              if (state.demoRating > 3) {
+                state.demoRatingCopied = false;
+                if (note && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                  navigator.clipboard.writeText(note).catch(function () {});
+                  state.demoRatingCopied = true;
+                }
+                state.demoRatingOutcome = 'high';
+              } else {
+                state.demoRatingOutcome = 'low';
+              }
               renderRatingSheet();
             };
           }
@@ -6495,9 +7631,13 @@
           rateBtn.onclick = function () {
             state.ratingOpen = true;
             state.demoRating = 0;
-            state.demoRatingSent = false;
+            state.demoRatingTags = [];
+            state.demoRatingComment = '';
+            state.demoRatingOutcome = '';
+            state.demoRatingCopied = false;
             renderRatingSheet();
           };
+          renderDemoSeasonOverlay(false);
 
           document.getElementById('phone-venue-meta').innerHTML =
             esc(mCopy.venueMeta) + ' · <span class="phone-service-note">' + esc(mCopy.serviceCharge) + '</span>';
@@ -6652,50 +7792,71 @@
           }
         }
 
-        function renderPricing(animatePrices) {
+        function renderPricing() {
           const p = CONTENT[state.lang].pricing;
-          document.getElementById('bill-monthly').textContent = p.monthly;
-          document.getElementById('bill-annual').textContent = p.annual;
-          document.getElementById('bill-monthly').classList.toggle('active', state.billing === 'monthly');
-          document.getElementById('bill-annual').classList.toggle('active', state.billing === 'annual');
-
           const grid = document.getElementById('pricing-grid');
           grid.innerHTML = p.tiers
             .map(function (tier, idx) {
-              const price = state.billing === 'annual' ? tier.annual : tier.monthly;
-              const annualLine =
-                state.billing === 'annual'
-                  ? '<p class="tier-annual-sub">' + esc(p.billedAnnually) + ' · ' + price * 12 + ' ₼</p>'
-                  : '';
-              const featLabel = tier.featuredLabel
-                ? '<span class="tier-featured-label">' + esc(tier.featuredLabel) + '</span>'
+              const crownBar = tier.featured ? '<div class="tier-crown-bar" aria-hidden="true"></div>' : '';
+              const kickerHtml = tier.kicker
+                ? '<span class="tier-kicker-note">' + esc(tier.kicker) + '</span>'
                 : '';
+              const compareHtml = tier.originalPrice
+                ? '<div class="tier-compare-row">' +
+                  '<span class="tier-old-label">' +
+                  esc(p.normalLabel) +
+                  '</span>' +
+                  '<span class="tier-old-price">' +
+                  tier.originalPrice +
+                  ' ₼</span>' +
+                  '<span aria-hidden="true" style="color:var(--muted-soft);">·</span>' +
+                  '<span class="tier-discount-tag">' +
+                  esc(tier.discountText) +
+                  '</span>' +
+                  '</div>'
+                : '<div class="tier-compare-row"><span class="tier-old-label">' +
+                  esc(tier.perMonthText) +
+                  '</span></div>';
               const btnClass = tier.featured ? 'btn btn-primary tier-cta' : 'btn btn-secondary tier-cta';
-              const morphCls = animatePrices ? ' is-morphing' : '';
-              return (
-                '<div class="tier-card reveal' +
+              const cardClasses =
+                'tier-card reveal' +
                 (tier.featured ? ' featured' : '') +
+                (tier.hasDiscount ? ' has-discount' : '');
+              return (
+                '<div class="' +
+                cardClasses +
                 '" style="--reveal-delay:' +
                 idx * 90 +
                 'ms">' +
+                crownBar +
                 '<div>' +
                 '<div class="tier-top"><h3 class="tier-name">' +
                 esc(tier.name) +
                 '</h3>' +
-                featLabel +
+                kickerHtml +
                 '</div>' +
                 '<p class="tier-tagline">' +
                 esc(tier.tagline) +
                 '</p>' +
                 '<div class="tier-price-box">' +
-                '<div class="tier-price-line"><span class="tier-amount' +
-                morphCls +
-                '">' +
-                price +
-                '</span><span class="tier-unit">' +
-                esc(p.perMonth) +
-                '</span></div>' +
-                annualLine +
+                compareHtml +
+                '<div class="tier-price-line">' +
+                '<span class="tier-amount">' +
+                tier.price +
+                '</span>' +
+                '<span class="tier-currency">₼</span>' +
+                '<span class="tier-unit">' +
+                esc(tier.period) +
+                '</span>' +
+                '</div>' +
+                '<p class="tier-per-month"><span>' +
+                esc(tier.perMonthText) +
+                '</span><strong>' +
+                esc(tier.perMonthValue) +
+                '</strong></p>' +
+                '<div class="tier-value-track" aria-hidden="true"><div class="tier-value-fill" style="width:' +
+                tier.valuePercent +
+                '%;"></div></div>' +
                 '</div>' +
                 '<ul class="tier-features">' +
                 tier.features
@@ -6716,6 +7877,38 @@
               );
             })
             .join('');
+
+          const incEl = document.getElementById('pricing-included');
+          if (incEl && p.includedFeatures) {
+            incEl.innerHTML =
+              '<div class="pricing-included-head">' +
+              '<h3 class="pricing-included-title">' +
+              esc(p.includedTitle) +
+              '</h3>' +
+              '<p class="pricing-included-meta">' +
+              esc(p.includedMeta) +
+              '</p>' +
+              '</div>' +
+              '<div class="pricing-included-grid">' +
+              p.includedFeatures
+                .map(function (item, idx) {
+                  const num = (idx + 1 < 10 ? '0' : '') + (idx + 1) + '.';
+                  return (
+                    '<div class="pricing-inc-item">' +
+                    '<p class="pricing-inc-name"><span class="pricing-inc-num">' +
+                    num +
+                    '</span><span>' +
+                    esc(item.name) +
+                    '</span></p>' +
+                    '<p class="pricing-inc-desc">' +
+                    esc(item.desc) +
+                    '</p>' +
+                    '</div>'
+                  );
+                })
+                .join('') +
+              '</div>';
+          }
 
           grid.querySelectorAll('[data-pick-plan]').forEach(function (btn) {
             btn.onclick = function () {
@@ -6739,13 +7932,12 @@
           select.innerHTML =
             p.tiers
               .map(function (tier) {
-                const price = state.billing === 'annual' ? tier.annual : tier.monthly;
-                const cycleText = state.billing === 'annual' ? p.annual : p.monthly;
+                const origSuffix = tier.originalPrice ? ' (' + p.normalLabel + ' ' + tier.originalPrice + ' ₼)' : '';
                 return (
                   '<option value="' +
                   esc(tier.id) +
                   '">' +
-                  esc(tier.name + ' — ' + price + ' ' + p.perMonth + ' (' + cycleText + ')') +
+                  esc(tier.name + ' — ' + tier.price + ' ₼' + origSuffix) +
                   '</option>'
                 );
               })
@@ -7184,13 +8376,6 @@
           };
         });
 
-        document.querySelectorAll('[data-billing]').forEach(function (btn) {
-          btn.onclick = function () {
-            state.billing = btn.getAttribute('data-billing');
-            renderPricing(true);
-          };
-        });
-
         document.getElementById('f-plan').onchange = function (e) {
           state.selectedPlan = e.target.value;
         };
@@ -7289,7 +8474,7 @@
             return t.id === state.selectedPlan;
           });
           const planText = tierObj
-            ? tierObj.name + ' (' + (state.billing === 'annual' ? p.annual : p.monthly) + ')'
+            ? tierObj.name + ' — ' + tierObj.price + ' ₼' + (tierObj.originalPrice ? ' (' + p.normalLabel + ' ' + tierObj.originalPrice + ' ₼)' : '')
             : c.planCustom;
 
           const lines = [
@@ -7341,20 +8526,22 @@
             fabLabel: 'Qrinova AI',
             title: 'Qrinova AI',
             subtitle: 'Xidmətlər, paketlər və demo üzrə köməkçiniz',
+            resetLabel: 'Yeni söhbət',
             welcome:
-              'Salam! Mən Qrinova AI-yam — saytımızdakı bütün xidmətlər, 4 dilli QR menyu, menyudaxili AI köməkçi, Wi-Fi, iş saatları, paket qiymətləri və qoşulma haqqında istənilən sualınızı cavablandırıram.',
+              'Salam! Mən Qrinova AI məsləhətçisiyəm. qrinova.com saytımızdakı bütün xidmətlər, 4 dilli QR menyu, menyudaxili AI ofisiant, paket qiymətləri, canlı demo, mövsümi temalar və 5 dəqiqəlik qoşulma barədə istənilən sualınızı cavablandırıram (AZ, RU, EN, TR, AR).',
             quickPrompts: [
-              'Saytdakı bütün Qrinova xidmətləri nələrdir?',
-              'Paketlər və illik 20% endirim necədir?',
-              'Menyuda Qrinova AI, Wi-Fi və iş saatları necə işləyir?',
-              'Restoranım üçün ödənişsiz canlı demo istəyirəm',
+              'Qrinova-nın bütün xidmətləri və üstünlükləri nələrdir?',
+              'Paket qiymətləri və illik 20% endirim necədir?',
+              'Menyuda Qrinova AI, Wi-Fi, iş saatları və bayram temaları necə işləyir?',
+              'Restoranım üçün necə qoşulum və pulsuz demo alım?',
             ],
-            placeholder: 'Sayt, xidmətlər, qiymət və ya demo soruşun...',
+            placeholder: 'İstənilən dildə sualınızı yazın (AZ/RU/EN/TR/AR)...',
             thinking: 'Qrinova cavab hazırlayır...',
             retry: 'Yenidən yoxla',
-            waDirect: 'WhatsApp-a yaz (+994 50 377 99 23)',
-            waDefaultMsg: 'Salam! Qrinova QR menyu və AI asistantı haqqında məlumat almaq istəyirəm.',
+            waDirect: 'WhatsApp demo (+994 50 377 99 23)',
+            waDefaultMsg: 'Salam! Qrinova QR menyu və AI asistantı üçün ödənişsiz canlı demo istəyirəm.',
             sections: {
+              '#haqqimizda': 'Haqqımızda bölməsinə bax →',
               '#xidmetler': 'Xidmətlərə bax →',
               '#demo': 'Canlı demoya bax →',
               '#paketler': 'Paketlərə bax →',
@@ -7365,23 +8552,25 @@
           ru: {
             fabLabel: 'Qrinova AI',
             title: 'Qrinova AI',
-            subtitle: 'Помощник по услугам, тарифам и демо',
+            subtitle: 'Консультант по услугам, тарифам и демо',
+            resetLabel: 'Новый диалог',
             welcome:
-              'Здравствуйте! Я ваш 3D-помощник Qrinova AI. Расскажу об услугах QR-меню, тарифах, Wi-Fi, графике работы и подключении вашего заведения.',
+              'Здравствуйте! Я Qrinova AI — ваш консультант по сайту qrinova.com. Отвечу на любые вопросы об услугах, 4-язычном QR-меню, встроенном AI-официанте, тарифах, живом демо, сезонных темах и подключении за 5 минут (AZ, RU, EN, TR, AR).',
             quickPrompts: [
-              'Какие услуги входят в платформу?',
-              'Какие тарифы и годовая скидка?',
-              'Как работают Qrinova AI, Wi-Fi и часы работы?',
-              'Хочу бесплатное демо для ресторана',
+              'Какие услуги и преимущества даёт Qrinova?',
+              'Какие тарифы и годовая скидка 20%?',
+              'Как работают Qrinova AI, Wi-Fi, часы работы и сезонные темы?',
+              'Как подключить ресторан и получить бесплатное демо?',
             ],
-            placeholder: 'Спросите об услугах, ценах или демо...',
+            placeholder: 'Задайте вопрос на любом языке (AZ/RU/EN/TR/AR)...',
             thinking: 'Qrinova готовит ответ...',
             retry: 'Повторить',
-            waDirect: 'Написать в WhatsApp (+994 50 377 99 23)',
-            waDefaultMsg: 'Здравствуйте! Хочу узнать подробнее о QR-меню Qrinova и AI-ассистенте.',
+            waDirect: 'Демо в WhatsApp (+994 50 377 99 23)',
+            waDefaultMsg: 'Здравствуйте! Хочу получить бесплатное живое демо QR-меню Qrinova.',
             sections: {
+              '#haqqimizda': 'О платформе и команде →',
               '#xidmetler': 'Смотреть услуги →',
-              '#demo': 'Открыть демо →',
+              '#demo': 'Открыть живое демо →',
               '#paketler': 'Смотреть тарифы →',
               '#elaqe': 'Перейти к заявке →',
             },
@@ -7390,21 +8579,23 @@
           en: {
             fabLabel: 'Qrinova AI',
             title: 'Qrinova AI',
-            subtitle: 'Your helper for services, pricing & demo',
+            subtitle: 'Sales advisor for services, pricing & demo',
+            resetLabel: 'New chat',
             welcome:
-              'Hi! I’m your Qrinova AI companion. Ask me anything about our 4-language QR menus, packages, guest Wi-Fi, live working hours, or onboarding.',
+              'Hi! I’m your Qrinova AI advisor on qrinova.com. Ask me anything about our 9 services, 4-language QR menus, in-menu AI ordering assistant, plans & annual 20% discount, seasonal themes, or free 5-minute onboarding (AZ, RU, EN, TR, AR).',
             quickPrompts: [
-              'What services are included?',
-              'Compare packages and annual pricing',
-              'How do Qrinova AI, Wi-Fi & working hours work?',
-              'I want a free live demo for my venue',
+              'What services and features are included in Qrinova?',
+              'Compare packages and the 20% annual discount',
+              'How do Qrinova AI, Wi-Fi, hours & holiday themes work?',
+              'How do I onboard my venue and get a free demo?',
             ],
-            placeholder: 'Ask about services, pricing, or a demo...',
+            placeholder: 'Ask in any language (AZ/RU/EN/TR/AR)...',
             thinking: 'Qrinova is thinking...',
             retry: 'Try again',
-            waDirect: 'Message on WhatsApp (+994 50 377 99 23)',
+            waDirect: 'WhatsApp demo (+994 50 377 99 23)',
             waDefaultMsg: 'Hello! I would like a free live demo of Qrinova QR menu & AI assistant.',
             sections: {
+              '#haqqimizda': 'About Qrinova & team →',
               '#xidmetler': 'Explore services →',
               '#demo': 'Try live demo →',
               '#paketler': 'View packages →',
@@ -7413,6 +8604,55 @@
             connErr: 'Could not reach Qrinova AI right now. You can message us directly on WhatsApp.',
           },
         };
+
+        const SITE_AI_ACTION_COPY = {
+          az: {
+            waDirect: SITE_AI_COPY.az.waDirect,
+            waDefaultMsg: SITE_AI_COPY.az.waDefaultMsg,
+            retry: SITE_AI_COPY.az.retry,
+            sections: SITE_AI_COPY.az.sections,
+          },
+          ru: {
+            waDirect: SITE_AI_COPY.ru.waDirect,
+            waDefaultMsg: SITE_AI_COPY.ru.waDefaultMsg,
+            retry: SITE_AI_COPY.ru.retry,
+            sections: SITE_AI_COPY.ru.sections,
+          },
+          en: {
+            waDirect: SITE_AI_COPY.en.waDirect,
+            waDefaultMsg: SITE_AI_COPY.en.waDefaultMsg,
+            retry: SITE_AI_COPY.en.retry,
+            sections: SITE_AI_COPY.en.sections,
+          },
+          tr: {
+            waDirect: 'WhatsApp demo (+994 50 377 99 23)',
+            waDefaultMsg: 'Merhaba! Qrinova QR menü ve AI asistanı için ücretsiz canlı demo talep ediyorum.',
+            retry: 'Tekrar dene',
+            sections: {
+              '#haqqimizda': 'Hakkımızda bölümüne bak →',
+              '#xidmetler': 'Hizmetleri incele →',
+              '#demo': 'Canlı demoyu dene →',
+              '#paketler': 'Paketleri gör →',
+              '#elaqe': 'Demo formuna git →',
+            },
+          },
+          ar: {
+            waDirect: 'عرض تجريبي عبر واتساب (+994 50 377 99 23)',
+            waDefaultMsg: 'مرحباً! أرغب بالحصول على عرض تجريبي مجاني لقائمة QR ومساعد Qrinova AI.',
+            retry: 'حاول مجدداً',
+            sections: {
+              '#haqqimizda': 'تعرّف على Qrinova والفريق ←',
+              '#xidmetler': 'استكشف الخدمات ←',
+              '#demo': 'جرّب العرض المباشر ←',
+              '#paketler': 'عرض الباقات والأسعار ←',
+              '#elaqe': 'انتقل إلى نموذج التواصل ←',
+            },
+          },
+        };
+
+        function isArabicText(str) {
+          return /[\u0600-\u06FF]/.test(String(str || ''));
+        }
 
         const siteAiState = {
           open: false,
@@ -7433,16 +8673,25 @@
           return SITE_AI_COPY[state.lang] || SITE_AI_COPY.az;
         }
 
+        function getActionCopyForLang(langCode) {
+          return SITE_AI_ACTION_COPY[langCode] || SITE_AI_ACTION_COPY[state.lang] || SITE_AI_ACTION_COPY.az;
+        }
+
         function syncSiteAiChrome() {
           const sc = getSiteAiCopy();
           const fabLabel = document.getElementById('site-ai-fab-label');
           const titleEl = document.getElementById('site-ai-title');
           const subEl = document.getElementById('site-ai-sub');
           const inputEl = document.getElementById('site-ai-input');
+          const resetBtn = document.getElementById('site-ai-reset');
           if (fabLabel) fabLabel.textContent = sc.fabLabel;
           if (titleEl) titleEl.textContent = sc.title;
           if (subEl) subEl.textContent = sc.subtitle;
           if (inputEl) inputEl.placeholder = sc.placeholder;
+          if (resetBtn) {
+            resetBtn.setAttribute('aria-label', sc.resetLabel);
+            resetBtn.setAttribute('title', sc.resetLabel);
+          }
           renderSiteAiMessages();
         }
 
@@ -7450,11 +8699,13 @@
           const box = document.getElementById('site-ai-messages');
           const sendBtn = document.getElementById('site-ai-send');
           const inputEl = document.getElementById('site-ai-input');
+          const resetBtn = document.getElementById('site-ai-reset');
           if (!box) return;
           const sc = getSiteAiCopy();
 
           if (sendBtn) sendBtn.disabled = siteAiState.sending;
           if (inputEl) inputEl.disabled = siteAiState.sending;
+          if (resetBtn) resetBtn.classList.toggle('hidden', siteAiState.messages.length === 0);
 
           let html = '<div class="site-ai-bubble bot">' + esc(sc.welcome) + '</div>';
 
@@ -7473,47 +8724,55 @@
               '</div>';
           } else {
             siteAiState.messages.forEach(function (m, idx) {
+              const rtl = m.replyLang === 'ar' || isArabicText(m.text);
+              const dirAttr = rtl ? ' dir="rtl"' : '';
+              const ac = getActionCopyForLang(m.replyLang || (rtl ? 'ar' : state.lang));
+
               html +=
                 '<div class="site-ai-bubble ' +
                 (m.role === 'user' ? 'user' : 'bot') +
-                '">' +
+                '"' +
+                dirAttr +
+                '>' +
                 esc(m.text) +
                 '</div>';
 
               if (m.role === 'assistant') {
                 const actions = [];
-                if (m.recommendedSection && sc.sections[m.recommendedSection]) {
+                if (m.recommendedSection && ac.sections[m.recommendedSection]) {
                   actions.push(
                     '<button type="button" class="site-ai-action-link" data-site-jump="' +
                       esc(m.recommendedSection) +
                       '">' +
-                      esc(sc.sections[m.recommendedSection]) +
+                      esc(ac.sections[m.recommendedSection]) +
                       '</button>',
                   );
                 }
                 if (m.whatsappPrefillText || m.error) {
-                  const waHref = buildWaUrl(m.whatsappPrefillText || sc.waDefaultMsg);
+                  const waHref = buildWaUrl(m.whatsappPrefillText || ac.waDefaultMsg);
                   actions.push(
                     '<a class="site-ai-action-link primary" href="' +
                       esc(waHref) +
                       '" target="_blank" rel="noopener noreferrer">' +
-                      esc(sc.waDirect) +
+                      esc(ac.waDirect) +
                       '</a>',
                   );
                 }
                 if (m.error && siteAiState.lastUserText) {
                   actions.push(
                     '<button type="button" class="site-ai-action-link" data-site-retry="' + idx + '">' +
-                      esc(sc.retry) +
+                      esc(ac.retry) +
                       '</button>',
                   );
                 }
                 if (actions.length) {
-                  html += '<div class="site-ai-actions">' + actions.join('') + '</div>';
+                  html += '<div class="site-ai-actions"' + dirAttr + '>' + actions.join('') + '</div>';
                 }
                 if (Array.isArray(m.followUpSuggestions) && m.followUpSuggestions.length) {
                   html +=
-                    '<div class="site-ai-followups">' +
+                    '<div class="site-ai-followups"' +
+                    dirAttr +
+                    '>' +
                     m.followUpSuggestions
                       .map(function (s) {
                         return (
@@ -7578,7 +8837,7 @@
             .filter(function (m) {
               return !m.error;
             })
-            .slice(-6)
+            .slice(-10)
             .map(function (m) {
               return { role: m.role, text: m.text };
             });
@@ -7622,6 +8881,7 @@
               siteAiState.messages.push({
                 role: 'assistant',
                 text: resObj.data.reply,
+                replyLang: resObj.data.replyLang || (isArabicText(resObj.data.reply) ? 'ar' : state.lang),
                 recommendedSection: resObj.data.recommendedSection || 'none',
                 followUpSuggestions: Array.isArray(resObj.data.followUpSuggestions)
                   ? resObj.data.followUpSuggestions
@@ -7735,6 +8995,7 @@
         const siteAiMotion = document.getElementById('site-ai-motion');
         const siteAiToastBubble = document.getElementById('site-ai-toast-bubble');
         const siteAiFab = document.getElementById('site-ai-fab');
+        const siteAiReset = document.getElementById('site-ai-reset');
         const siteAiClose = document.getElementById('site-ai-close');
         const siteAiForm = document.getElementById('site-ai-form');
 
@@ -7789,6 +9050,18 @@
             if (siteAiState.fabRobot) siteAiState.fabRobot.setHovered(false);
             if (siteAiState.flightCtrl) siteAiState.flightCtrl.setHovered(false);
             toggleSiteAiPanel(true);
+          };
+        }
+        if (siteAiReset) {
+          siteAiReset.onclick = function () {
+            if (siteAiState.sending) return;
+            siteAiState.messages = [];
+            siteAiState.lastUserText = '';
+            setSiteRobotsMood('idle');
+            if (siteAiState.headerRobot) siteAiState.headerRobot.triggerGreet();
+            renderSiteAiMessages();
+            const inp = document.getElementById('site-ai-input');
+            if (inp && window.innerWidth > 640) inp.focus();
           };
         }
         if (siteAiClose) {
@@ -8084,6 +9357,7 @@
         });
 
         renderAll();
+        restartDemoSeasonTimer();
         syncSiteAiChrome();
         initAutoSiteSeason();
         updateScrollState();

@@ -35,6 +35,8 @@ export interface UITranslations {
     submittingBtn: string;
     thanksLowTitle: string;
     thanksLowSubtitle: string;
+    copiedGoogleSubtitle: string;
+    redirectingGoogleSubtitle: string;
     closeBtn: string;
   };
   publicStatus: {
@@ -151,13 +153,17 @@ export const TRANSLATIONS: Record<MenuLanguage, UITranslations> = {
       },
       tableLabel: 'Masa nömrəsi (istəyə bağlı)',
       tablePlaceholder: 'Məs: 04',
-      commentLabel: 'Qeydiniz',
-      commentPlaceholder: 'Təəssüratınızı qısa yazın...',
-      submitBtn: 'Rəhbərliyə göndər',
+      commentLabel: 'Rəyiniz',
+      commentPlaceholder: 'Təəssüratınızı paylaşın...',
+      submitBtn: 'Göndər',
       submittingBtn: 'Göndərilir...',
-      thanksLowTitle: 'Rəyiniz qeydə alındı',
+      thanksLowTitle: 'Təşəkkür edirik!',
       thanksLowSubtitle:
-        'Səmimi fikriniz üçün təşəkkür edirik. Komandamız qeydinizi diqqətlə nəzərdən keçirəcək.',
+        'Dəyərləndirməniz və rəyiniz uğurla qeydə alındı.',
+      copiedGoogleSubtitle:
+        'Rəyiniz buferə kopyalandı — Google Maps açılır, rəy xanasına yapışdırıb paylaşa bilərsiniz.',
+      redirectingGoogleSubtitle:
+        'Google Maps rəy səhifəsinə yönləndirilirsiniz...',
       closeBtn: 'Bağla',
     },
     publicStatus: {
@@ -277,13 +283,17 @@ export const TRANSLATIONS: Record<MenuLanguage, UITranslations> = {
       },
       tableLabel: 'Table number (optional)',
       tablePlaceholder: 'e.g. 04',
-      commentLabel: 'Your feedback',
-      commentPlaceholder: 'Tell us what we can improve...',
-      submitBtn: 'Send to manager',
+      commentLabel: 'Your review',
+      commentPlaceholder: 'Share your experience...',
+      submitBtn: 'Submit',
       submittingBtn: 'Sending...',
-      thanksLowTitle: 'Feedback received',
+      thanksLowTitle: 'Thank you!',
       thanksLowSubtitle:
-        'Thank you for sharing honestly. Our management team will review this carefully.',
+        'Your rating and review have been received.',
+      copiedGoogleSubtitle:
+        'Your review was copied to clipboard — opening Google Maps so you can paste and post it.',
+      redirectingGoogleSubtitle:
+        'Redirecting you to our Google Maps review page...',
       closeBtn: 'Close',
     },
     publicStatus: {
@@ -403,13 +413,17 @@ export const TRANSLATIONS: Record<MenuLanguage, UITranslations> = {
       },
       tableLabel: 'Номер столика (необязательно)',
       tablePlaceholder: 'Напр.: 04',
-      commentLabel: 'Комментарий',
-      commentPlaceholder: 'Напишите, что стоит улучшить...',
-      submitBtn: 'Отправить управляющему',
+      commentLabel: 'Ваш отзыв',
+      commentPlaceholder: 'Поделитесь впечатлениями...',
+      submitBtn: 'Отправить',
       submittingBtn: 'Отправка...',
-      thanksLowTitle: 'Отзыв получен',
+      thanksLowTitle: 'Спасибо!',
       thanksLowSubtitle:
-        'Спасибо за честную обратную связь. Руководство внимательно рассмотрит ваше сообщение.',
+        'Ваша оценка и отзыв успешно получены.',
+      copiedGoogleSubtitle:
+        'Текст отзыва скопирован — открываем Google Maps, просто вставьте и опубликуйте его.',
+      redirectingGoogleSubtitle:
+        'Перенаправляем вас на страницу отзывов Google Maps...',
       closeBtn: 'Закрыть',
     },
     publicStatus: {
@@ -529,13 +543,17 @@ export const TRANSLATIONS: Record<MenuLanguage, UITranslations> = {
       },
       tableLabel: 'رقم الطاولة (اختياري)',
       tablePlaceholder: 'مثال: 04',
-      commentLabel: 'ملاحظتك',
-      commentPlaceholder: 'شاركنا ما يمكننا تحسينه...',
-      submitBtn: 'إرسال إلى الإدارة',
+      commentLabel: 'تقييمك',
+      commentPlaceholder: 'شاركنا تجربتك...',
+      submitBtn: 'إرسال',
       submittingBtn: 'جاري الإرسال...',
-      thanksLowTitle: 'تم استلام ملاحظتك',
+      thanksLowTitle: 'شكراً لك!',
       thanksLowSubtitle:
-        'شكراً لصراحتك. سيقوم فريق الإدارة بمراجعة ملاحظتك بعناية.',
+        'تم استلام تقييمك وملاحظتك بنجاح.',
+      copiedGoogleSubtitle:
+        'تم نسخ نص تقييمك — جاري فتح خرائط Google للصقه ومشاركته بسهولة.',
+      redirectingGoogleSubtitle:
+        'جاري تحويلك إلى صفحة التقييم على خرائط Google...',
       closeBtn: 'إغلاق',
     },
     publicStatus: {

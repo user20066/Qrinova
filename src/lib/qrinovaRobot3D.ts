@@ -127,15 +127,20 @@ function buildSeasonalHatDefs(uid: string, theme: ActiveSeasonalThemeId | null):
   }
   if (theme === 'halloween') {
     return [
-      `<linearGradient id="qrWitchHat-${uid}" x1="20%" y1="0%" x2="85%" y2="100%">`,
-      '<stop offset="0%" stop-color="#4A296B"/>',
-      '<stop offset="52%" stop-color="#221235"/>',
-      '<stop offset="100%" stop-color="#0E0817"/>',
+      `<linearGradient id="qrWitchHat-${uid}" x1="16%" y1="0%" x2="86%" y2="100%">`,
+      '<stop offset="0%" stop-color="#6A3B9E"/>',
+      '<stop offset="48%" stop-color="#351A54"/>',
+      '<stop offset="100%" stop-color="#140922"/>',
+      '</linearGradient>',
+      `<linearGradient id="qrWitchBrim-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">`,
+      '<stop offset="0%" stop-color="#532B7D"/>',
+      '<stop offset="55%" stop-color="#281340"/>',
+      '<stop offset="100%" stop-color="#12071F"/>',
       '</linearGradient>',
       `<linearGradient id="qrWitchBand-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      '<stop offset="0%" stop-color="#B85C1C"/>',
-      '<stop offset="50%" stop-color="#F29B38"/>',
-      '<stop offset="100%" stop-color="#A84C14"/>',
+      '<stop offset="0%" stop-color="#D96116"/>',
+      '<stop offset="50%" stop-color="#FFA93D"/>',
+      '<stop offset="100%" stop-color="#C85312"/>',
       '</linearGradient>',
     ].join('');
   }
@@ -219,21 +224,25 @@ function buildSeasonalHatMarkup(uid: string, theme: ActiveSeasonalThemeId | null
   if (theme === 'halloween') {
     return [
       '<g data-role="holiday-hat">',
-      // Contact shadow
-      '<ellipse cx="44" cy="18.6" rx="25" ry="3.4" fill="#000000" opacity="0.46"/>',
-      // Sweeping obsidian-purple witch brim with fine gold edge
-      `<path d="M12.5 17.8C22 12.2 66 12.2 75.5 17.8C68.5 21.8 56.5 20.4 44 20.2C31.5 20.4 19.5 21.8 12.5 17.8Z" fill="url(#qrWitchHat-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.25" stroke-linejoin="round"/>`,
-      // Tall pointed crown
-      `<path d="M25.8 16.2L35.5 -6.8C38.8 -12.6 46.5 -14.2 53.2 -10.5L56.5 16.2C47.5 14.2 34.5 14.2 25.8 16.2Z" fill="url(#qrWitchHat-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.15" stroke-linejoin="round"/>`,
-      // Animated crooked tip & dangling amber charm star
-      '<g data-role="hat-tip" data-pivot-x="46" data-pivot-y="-9">',
-      `<path d="M44.5 -11.4C53.2 -13.4 61.5 -10.6 66.2 -5.2C61.2 -5.8 55.6 -4.6 51.6 -1.5Z" fill="url(#qrWitchHat-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.05" stroke-linejoin="round"/>`,
-      '<line x1="65.2" y1="-5.2" x2="66.2" y2="2.2" stroke="#F5C451" stroke-width="0.9" opacity="0.85"/>',
-      '<path d="M66.2 1.2L67.4 4.1L70.3 5.2L67.4 6.3L66.2 9.2L65.0 6.3L62.1 5.2L65.0 4.1Z" fill="#FFB84D" stroke="#FFF4D2" stroke-width="0.5"/>',
+      // Soft contact shadow resting cleanly over the top gold rim
+      '<ellipse cx="44" cy="18.6" rx="26" ry="3.5" fill="#000000" opacity="0.48"/>',
+      // Sweeping expressive velvet-plum witch brim hugging the brow with luminous gold trim
+      `<path d="M9.5 18.2C20.5 11.4 67.5 11.4 78.5 18.2C70.2 22.8 57.2 20.6 44 20.4C30.8 20.6 17.8 22.8 9.5 18.2Z" fill="url(#qrWitchBrim-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.35" stroke-linejoin="round"/>`,
+      // Tall curved pointed witch crown
+      `<path d="M23.5 16.4L34.2 -9.4C37.8 -15.6 46.8 -16.8 54.4 -12.2L59.2 16.4C49.2 14.0 33.8 14.0 23.5 16.4Z" fill="url(#qrWitchHat-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.2" stroke-linejoin="round"/>`,
+      // Specular violet-lavender satin highlight along left curve
+      '<path d="M28.2 12.2L36.2 -6.2C38.4 -10.4 42.8 -12.4 47.4 -11.6" stroke="#C59BFF" stroke-width="1.5" stroke-linecap="round" opacity="0.48"/>',
+      // Animated jaunty crooked tip & dangling glowing pumpkin-gold star charm
+      '<g data-role="hat-tip" data-pivot-x="46" data-pivot-y="-11">',
+      `<path d="M44.5 -13.4C54.2 -15.8 63.5 -12.2 69.2 -5.8C63.6 -6.6 57.2 -5.2 52.6 -1.4Z" fill="url(#qrWitchHat-${uid})" stroke="url(#qrLedGold-${uid})" stroke-width="1.15" stroke-linejoin="round"/>`,
+      '<line x1="68.0" y1="-5.6" x2="69.2" y2="2.6" stroke="#FFD066" stroke-width="1.0" opacity="0.92"/>',
+      '<circle cx="69.2" cy="5.6" r="5.2" fill="#FFA93D" opacity="0.26"/>',
+      '<path d="M69.2 1.0L70.6 4.2L73.8 5.5L70.6 6.8L69.2 10.0L67.8 6.8L64.6 5.5L67.8 4.2Z" fill="#FFD166" stroke="#FFF8DC" stroke-width="0.6"/>',
       '</g>',
-      // Warm amber-gold sash band & signature gold buckle
-      `<path d="M27.2 13.6C36.8 11.4 51.2 11.4 59.8 13.6L58.5 16.8C50.2 14.8 37.8 14.8 28.4 16.8Z" fill="url(#qrWitchBand-${uid})"/>`,
-      `<rect x="39.8" y="11.2" width="8.4" height="6.2" rx="1.6" fill="#140D1E" stroke="url(#qrLedGold-${uid})" stroke-width="1.5"/>`,
+      // Vibrant glowing pumpkin-orange satin sash band & gleaming gold buckle
+      `<path d="M25.4 13.0C36.2 10.6 51.8 10.6 62.0 13.0L60.6 16.9C51.0 14.6 37.0 14.6 26.8 16.9Z" fill="url(#qrWitchBand-${uid})" stroke="#7A2B08" stroke-width="0.5"/>`,
+      `<rect x="39.4" y="10.4" width="9.2" height="6.8" rx="1.8" fill="#1C0E2B" stroke="url(#qrLedGold-${uid})" stroke-width="1.65"/>`,
+      '<rect x="42.2" y="12.6" width="3.6" height="2.4" rx="0.6" fill="#FFA93D" opacity="0.9"/>',
       '</g>',
     ].join('');
   }

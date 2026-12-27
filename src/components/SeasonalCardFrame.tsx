@@ -34,18 +34,19 @@ function CardCornerSvg({
       }}
       aria-hidden="true"
     >
-      {/* Fine luxury corner L-bracket */}
+      {/* Ultra-fine luxury corner L-bracket */}
       <path
-        d="M2 28V6.5C2 4.01 4.01 2 6.5 2H28"
+        d="M2 24V6.5C2 4.01 4.01 2 6.5 2H24"
         stroke={primary}
-        strokeWidth="1.35"
+        strokeWidth="0.95"
+        strokeOpacity="0.82"
         strokeLinecap="round"
       />
       <path
-        d="M5.5 21V8.5C5.5 6.84 6.84 5.5 8.5 5.5H21"
+        d="M5.5 18V8.5C5.5 6.84 6.84 5.5 8.5 5.5H18"
         stroke={secondary}
-        strokeWidth="0.75"
-        strokeOpacity="0.65"
+        strokeWidth="0.55"
+        strokeOpacity="0.5"
         strokeLinecap="round"
       />
 
@@ -136,8 +137,8 @@ export const SeasonalCardFrame = memo(function SeasonalCardFrame({
   if (!themeId) return null;
   const meta = SEASONAL_THEMES[themeId];
   const palette = isLight ? meta.frameLight : meta.frameDark;
-  const sizeClass = compact ? 'h-5 w-5' : 'h-6 w-6 sm:h-7 sm:w-7';
-  const offset = compact ? '1.5px' : '2.5px';
+  const sizeClass = compact ? 'h-4 w-4' : 'h-4 w-4 sm:h-5 sm:w-5';
+  const offset = compact ? '1.5px' : '2px';
 
   return (
     <div
@@ -146,7 +147,7 @@ export const SeasonalCardFrame = memo(function SeasonalCardFrame({
       style={{
         borderRadius: 'inherit',
         contain: 'layout paint style',
-        boxShadow: `inset 0 0 0 1px ${palette.hairline}, inset 0 0 10px ${palette.glow}`,
+        boxShadow: `inset 0 0 0 0.75px ${palette.hairline}, inset 0 0 7px ${palette.glow}`,
       }}
     >
       <div className="absolute" style={{ top: offset, left: offset }}>

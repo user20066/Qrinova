@@ -949,6 +949,7 @@ export function AdminDashboard({
                   categories={categories}
                   items={items}
                   reviews={reviews}
+                  onOpenReviews={() => setTab('reviews')}
                 />
               )}
 
