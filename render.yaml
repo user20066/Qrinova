@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: qrinova
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: APP_MODE
+        value: unified
+      - key: APP_URL
+        value: https://qrinova.com
+      - key: VITE_PUBLIC_APP_URL
+        value: https://qrinova.com
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPER_ADMIN_TOKEN_SECRET
+        generateValue: true

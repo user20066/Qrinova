@@ -1235,12 +1235,18 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
 
-  const CANONICAL_HOST = 'qrinova.az';
-  const CANONICAL_ORIGIN = 'https://qrinova.az';
+  const CANONICAL_HOST = 'qrinova.com';
+  const CANONICAL_ORIGIN = 'https://qrinova.com';
 
   const RAW_APP_MODE = (process.env.APP_MODE || 'app').trim().toLowerCase();
-  const APP_MODE: 'app' | 'website' = RAW_APP_MODE === 'website' ? 'website' : 'app';
+  const APP_MODE: 'app' | 'website' | 'unified' =
+    RAW_APP_MODE === 'website'
+      ? 'website'
+      : RAW_APP_MODE === 'unified'
+        ? 'unified'
+        : 'app';
   const IS_WEBSITE_MODE = APP_MODE === 'website';
+  const IS_UNIFIED_MODE = APP_MODE === 'unified';
 
   const parseSafeHttpsOrigin = (raw: string | undefined): string | null => {
     const trimmed = (raw || '').trim();
@@ -1301,39 +1307,41 @@ async function startServer() {
     const publicOrigin = resolvePublicOrigin(req);
     res.type('text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    const lines = IS_WEBSITE_MODE
-      ? [
-          'User-agent: *',
-          'Allow: /',
-          'Disallow: /api/',
-          'Disallow: /login',
-          'Disallow: /admin',
-          '',
-          `Sitemap: ${publicOrigin}/sitemap.xml`,
-          '',
-        ]
-      : [
-          'User-agent: *',
-          'Allow: /menu/',
-          'Disallow: /api/',
-          'Disallow: /login',
-          'Disallow: /admin',
-          'Disallow: /site/',
-          '',
-          `Sitemap: ${publicOrigin}/sitemap.xml`,
-          '',
-        ];
+    const lines =
+      IS_WEBSITE_MODE || IS_UNIFIED_MODE
+        ? [
+            'User-agent: *',
+            'Allow: /',
+            'Disallow: /api/',
+            'Disallow: /login',
+            'Disallow: /admin',
+            '',
+            `Sitemap: ${publicOrigin}/sitemap.xml`,
+            '',
+          ]
+        : [
+            'User-agent: *',
+            'Allow: /menu/',
+            'Disallow: /api/',
+            'Disallow: /login',
+            'Disallow: /admin',
+            'Disallow: /site/',
+            '',
+            `Sitemap: ${publicOrigin}/sitemap.xml`,
+            '',
+          ];
     res.send(lines.join('\n'));
   });
 
   app.get('/sitemap.xml', async (req: Request, res: Response) => {
     const publicOrigin = resolvePublicOrigin(req);
-    const urls: Array<{ loc: string; changefreq: string; priority: string }> = IS_WEBSITE_MODE
-      ? [
-          { loc: `${publicOrigin}/`, changefreq: 'weekly', priority: '1.0' },
-          { loc: `${publicOrigin}/reklam`, changefreq: 'monthly', priority: '0.6' },
-        ]
-      : [];
+    const urls: Array<{ loc: string; changefreq: string; priority: string }> =
+      IS_WEBSITE_MODE || IS_UNIFIED_MODE
+        ? [
+            { loc: `${publicOrigin}/`, changefreq: 'weekly', priority: '1.0' },
+            { loc: `${publicOrigin}/reklam`, changefreq: 'monthly', priority: '0.6' },
+          ]
+        : [];
 
     if (!IS_WEBSITE_MODE) {
       try {
@@ -2926,6 +2934,7 @@ async function startServer() {
       res.status(404).send('Not found');
     });
   } else {
+    // APP_MODE=unified: Root / serves the Qrinova Presentation Website while /login, /admin, /menu/:slug & /api/* all run on the same server!
     // APP_MODE=app (default): Root / opens QR Login & Admin SPA directly; legacy /?menu=slug redirects cleanly to /menu/:slug.
     app.get('/', (req: Request, res: Response, next: NextFunction) => {
       const rawMenuQuery = typeof req.query.menu === 'string' ? req.query.menu : '';
@@ -2933,6 +2942,14 @@ async function startServer() {
       if (cleanSlug && /^[a-z0-9-]+$/.test(cleanSlug)) {
         res.redirect(302, `/menu/${encodeURIComponent(cleanSlug)}${buildSafeMenuQuerySuffix(req)}`);
         return;
+      }
+      if (IS_UNIFIED_MODE) {
+        const siteDir = resolveStandaloneSiteDir();
+        if (siteDir) {
+          res.setHeader('Cache-Control', 'no-cache');
+          res.sendFile(path.join(siteDir, 'index.html'));
+          return;
+        }
       }
       next();
     });
