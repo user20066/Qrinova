@@ -1,0 +1,946 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Primitive Helpers ──────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]*$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidHexHash(hash) {
+      return hash is string && hash.size() == 64 && hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidHexColor(c) {
+      return c is string && c.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidOptionalHttpsUrl(url, maxLen) {
+      return url is string && url.size() <= maxLen && (
+        url.size() == 0 || url.matches('^https://.*')
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isGoogleAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ilkinmcidov2@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSuperAdminSessionKey(key) {
+      return isValidHexHash(key)
+        && exists(/databases/$(database)/documents/superAdminKeys/primary)
+        && get(/databases/$(database)/documents/superAdminKeys/primary).data.sessionKey == key;
+    }
+
+    function isValidSuperAdminProof(data) {
+      return data.keys().hasAll(['sessionKey', 'updatedAt'])
+        && data.keys().hasOnly(['sessionKey', 'updatedAt'])
+        && isValidSuperAdminSessionKey(data.sessionKey)
+        && data.updatedAt == request.time;
+    }
+
+    function hasValidSuperAdminProof() {
+      return exists(/databases/$(database)/documents/superAdminKeys/primary)
+        && existsAfter(/databases/$(database)/documents/superAdminAuth/proof)
+        && getAfter(/databases/$(database)/documents/superAdminAuth/proof).data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/superAdminAuth/proof).data.sessionKey == get(/databases/$(database)/documents/superAdminKeys/primary).data.sessionKey;
+    }
+
+    function isInitialSuperAdminSetup() {
+      return !exists(/databases/$(database)/documents/superAdminKeys/primary)
+        && existsAfter(/databases/$(database)/documents/superAdminKeys/primary)
+        && existsAfter(/databases/$(database)/documents/superAdminMeta/status)
+        && getAfter(/databases/$(database)/documents/superAdminMeta/status).data.configured == true;
+    }
+
+    function isAdmin() {
+      return isGoogleAdmin();
+    }
+
+    function isAdminWrite() {
+      return isGoogleAdmin() || hasValidSuperAdminProof();
+    }
+
+    function isValidSessionKey(restaurantId, key) {
+      return isValidHexHash(key)
+        && exists(/databases/$(database)/documents/restaurantKeys/$(restaurantId))
+        && get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data.sessionKey == key
+        && (
+          !('sessionExpiresAt' in get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data)
+          || request.time <= get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data.sessionExpiresAt
+        );
+    }
+
+    function hasValidSessionProof(restaurantId) {
+      return isValidId(restaurantId)
+        && exists(/databases/$(database)/documents/restaurantKeys/$(restaurantId))
+        && existsAfter(/databases/$(database)/documents/restaurants/$(restaurantId)/_auth/proof)
+        && getAfter(/databases/$(database)/documents/restaurants/$(restaurantId)/_auth/proof).data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/restaurants/$(restaurantId)/_auth/proof).data.sessionKey == get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data.sessionKey
+        && (
+          !('sessionExpiresAt' in get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data)
+          || request.time <= get(/databases/$(database)/documents/restaurantKeys/$(restaurantId)).data.sessionExpiresAt
+        );
+    }
+
+    function isAuthorizedForRestaurant(restaurantId) {
+      return isAdminWrite() || hasValidSessionProof(restaurantId);
+    }
+
+    function isValidLocalizedMap(m, maxLen) {
+      return m is map
+        && m.keys().hasAll(['az', 'en', 'ru'])
+        && m.keys().hasOnly(['az', 'en', 'ru', 'ar'])
+        && m.az is string && m.az.size() <= maxLen
+        && m.en is string && m.en.size() <= maxLen
+        && m.ru is string && m.ru.size() <= maxLen
+        && (!('ar' in m) || (m.ar is string && m.ar.size() <= maxLen));
+    }
+
+    function isValidImageUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val.size() == 0 ||
+        (val.size() > 23 && (
+          val[0:23] == 'data:image/webp;base64,' ||
+          val[0:23] == 'data:image/jpeg;base64,'
+        )) ||
+        (val.size() > 22 && (
+          val[0:22] == 'data:image/png;base64,' ||
+          val[0:22] == 'data:image/gif;base64,'
+        )) ||
+        (val.size() <= 600 && (
+          val.matches('^https://.*') ||
+          val.matches('^/src/assets/.*') ||
+          val.matches('^/assets/.*')
+        ))
+      );
+    }
+
+    function isValidDesignConfig(dc) {
+      return dc is map
+        && dc.keys().hasAll([
+          'template', 'backgroundColor', 'surfaceColor', 'textColor',
+          'accentColor', 'headingFont', 'bodyFont', 'layoutMode',
+          'cardRadius', 'showCover', 'showIngredients', 'showFolderImages'
+        ])
+        && dc.keys().hasOnly([
+          'template', 'backgroundColor', 'surfaceColor', 'textColor',
+          'accentColor', 'headingFont', 'bodyFont', 'layoutMode',
+          'cardRadius', 'showCover', 'showIngredients', 'showFolderImages'
+        ])
+        && dc.template in ['editorial-dark', 'bistro-light', 'modern-minimal', 'vibrant-cafe']
+        && isValidHexColor(dc.backgroundColor)
+        && isValidHexColor(dc.surfaceColor)
+        && isValidHexColor(dc.textColor)
+        && isValidHexColor(dc.accentColor)
+        && dc.headingFont in ['Cormorant Garamond', 'Playfair Display', 'Plus Jakarta Sans', 'DM Sans', 'Manrope', 'Outfit']
+        && dc.bodyFont in ['Plus Jakarta Sans', 'DM Sans', 'Manrope', 'Outfit']
+        && dc.layoutMode in ['grid', 'list', 'editorial']
+        && dc.cardRadius in ['sharp', 'rounded', 'soft']
+        && dc.showCover is bool
+        && dc.showIngredients is bool
+        && dc.showFolderImages is bool;
+    }
+
+    function isValidCampaignPopup(cp) {
+      return cp is map
+        && cp.keys().hasAll(['enabled', 'title', 'body', 'ctaLabel', 'imageUrl', 'showOncePerSession'])
+        && cp.keys().hasOnly(['enabled', 'title', 'body', 'ctaLabel', 'imageUrl', 'linkedCategoryId', 'showOncePerSession'])
+        && cp.enabled is bool
+        && isValidLocalizedMap(cp.title, 120)
+        && isValidLocalizedMap(cp.body, 400)
+        && isValidLocalizedMap(cp.ctaLabel, 60)
+        && isValidImageUrl(cp.imageUrl, 350000)
+        && (!('linkedCategoryId' in cp) || isValidOptionalId(cp.linkedCategoryId))
+        && cp.showOncePerSession is bool;
+    }
+
+    function isValidDaySchedule(d) {
+      return d is map
+        && d.keys().hasAll(['open', 'close', 'closed'])
+        && d.keys().hasOnly(['open', 'close', 'closed'])
+        && d.open is string && d.open.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && d.close is string && d.close.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && d.closed is bool;
+    }
+
+    function isValidWeeklyHours(wh) {
+      return wh is map
+        && wh.keys().hasAll(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        && wh.keys().hasOnly(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        && isValidDaySchedule(wh.mon)
+        && isValidDaySchedule(wh.tue)
+        && isValidDaySchedule(wh.wed)
+        && isValidDaySchedule(wh.thu)
+        && isValidDaySchedule(wh.fri)
+        && isValidDaySchedule(wh.sat)
+        && isValidDaySchedule(wh.sun);
+    }
+
+    function isRestaurantActive(restaurantId) {
+      return exists(/databases/$(database)/documents/restaurants/$(restaurantId))
+        && get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.active == true
+        && (
+          !('sessionExpiresAt' in get(/databases/$(database)/documents/restaurants/$(restaurantId)).data)
+          || request.time <= get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.sessionExpiresAt
+        );
+    }
+
+    // ─── Validation Blueprints ──────────────────────────────────────────
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'restaurantId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && (!('restaurantId' in data) || isValidOptionalId(data.restaurantId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSuperAdminKey(data) {
+      return data.keys().hasAll(['id', 'loginName', 'credentialHash', 'sessionKey', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'loginName', 'credentialHash', 'sessionKey', 'createdAt', 'updatedAt'])
+        && data.id == 'primary'
+        && data.loginName is string && data.loginName.size() >= 2 && data.loginName.size() <= 64
+        && isValidHexHash(data.credentialHash)
+        && isValidHexHash(data.sessionKey)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSuperAdminCredential(data) {
+      return data.keys().hasAll(['credentialHash', 'loginName', 'sessionKey', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['credentialHash', 'loginName', 'sessionKey', 'createdAt', 'updatedAt'])
+        && isValidHexHash(data.credentialHash)
+        && data.loginName is string && data.loginName.size() >= 2 && data.loginName.size() <= 64
+        && isValidHexHash(data.sessionKey)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSuperAdminMeta(data) {
+      return data.keys().hasAll(['configured', 'updatedAt'])
+        && data.keys().hasOnly(['configured', 'updatedAt'])
+        && data.configured is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSlugMapping(data) {
+      return data.keys().hasAll(['slug', 'restaurantId', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'restaurantId', 'ownerId', 'createdAt', 'updatedAt'])
+        && isValidSlug(data.slug)
+        && isValidId(data.restaurantId)
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRestaurantCredential(data) {
+      return data.keys().hasAll(['credentialHash', 'restaurantId', 'slug', 'loginName', 'sessionKey', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['credentialHash', 'restaurantId', 'slug', 'loginName', 'sessionKey', 'createdAt', 'updatedAt'])
+        && isValidHexHash(data.credentialHash)
+        && isValidId(data.restaurantId)
+        && isValidSlug(data.slug)
+        && data.loginName is string && data.loginName.size() >= 2 && data.loginName.size() <= 64
+        && isValidHexHash(data.sessionKey)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRestaurantKey(data) {
+      return data.keys().hasAll(['restaurantId', 'sessionKey', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['restaurantId', 'sessionKey', 'sessionExpiresAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.restaurantId)
+        && isValidHexHash(data.sessionKey)
+        && (!('sessionExpiresAt' in data) || data.sessionExpiresAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuthProof(data, restaurantId) {
+      return data.keys().hasAll(['sessionKey', 'updatedAt'])
+        && data.keys().hasOnly(['sessionKey', 'updatedAt'])
+        && isValidSessionKey(restaurantId, data.sessionKey)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidRestaurant(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'slug', 'name', 'theme', 'accentColor', 'active', 'setupCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'slug', 'name', 'theme', 'accentColor', 'designConfig',
+          'loginName', 'logoUrl', 'coverUrl', 'address', 'hours', 'weeklyHours',
+          'wifiName', 'wifiPassword', 'aiAssistantEnabled', 'seasonalTheme', 'phone',
+          'instagram', 'serviceChargePercent', 'googleMapsUrl', 'campaignPopup',
+          'active', 'setupCompleted', 'menuImportUsed',
+          'menuImportCompletedAt', 'sessionStartAt', 'sessionExpiresAt',
+          'paymentConfirmedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidSlug(data.slug)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.theme in ['dark', 'light']
+        && isValidHexColor(data.accentColor)
+        && (!('designConfig' in data) || isValidDesignConfig(data.designConfig))
+        && (!('loginName' in data) || (data.loginName is string && data.loginName.size() <= 64))
+        && (!('logoUrl' in data) || isValidImageUrl(data.logoUrl, 250000))
+        && (!('coverUrl' in data) || isValidImageUrl(data.coverUrl, 350000))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 200))
+        && (!('hours' in data) || (data.hours is string && data.hours.size() <= 80))
+        && (!('weeklyHours' in data) || isValidWeeklyHours(data.weeklyHours))
+        && (!('wifiName' in data) || (data.wifiName is string && data.wifiName.size() <= 64))
+        && (!('wifiPassword' in data) || (data.wifiPassword is string && data.wifiPassword.size() <= 64))
+        && (!('aiAssistantEnabled' in data) || data.aiAssistantEnabled is bool)
+        && (!('seasonalTheme' in data) || (data.seasonalTheme is string && data.seasonalTheme.size() <= 20 && data.seasonalTheme in ['auto', 'none', 'new_year', 'novruz', 'halloween', 'valentine', 'autumn', 'spring']))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('instagram' in data) || (data.instagram is string && data.instagram.size() <= 80))
+        && (!('serviceChargePercent' in data) || (data.serviceChargePercent is number && data.serviceChargePercent >= 0 && data.serviceChargePercent <= 30))
+        && (!('googleMapsUrl' in data) || isValidOptionalHttpsUrl(data.googleMapsUrl, 400))
+        && (!('campaignPopup' in data) || isValidCampaignPopup(data.campaignPopup))
+        && data.active is bool
+        && data.setupCompleted is bool
+        && (!('menuImportUsed' in data) || data.menuImportUsed is bool)
+        && (!('menuImportCompletedAt' in data) || data.menuImportCompletedAt is timestamp)
+        && (!('sessionStartAt' in data) || data.sessionStartAt is timestamp)
+        && (!('sessionExpiresAt' in data) || data.sessionExpiresAt is timestamp)
+        && (!('paymentConfirmedAt' in data) || data.paymentConfirmedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data, restaurantId) {
+      return data.keys().hasAll(['id', 'restaurantId', 'group', 'order', 'name', 'imageUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'restaurantId', 'parentId', 'group', 'order', 'name', 'imageUrl', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.restaurantId == restaurantId
+        && (!('parentId' in data) || isValidOptionalId(data.parentId))
+        && data.group in ['kitchen', 'bar']
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && isValidLocalizedMap(data.name, 100)
+        && data.name.az.size() >= 1
+        && isValidImageUrl(data.imageUrl, 350000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidItemSize(s) {
+      return s is map
+        && s.keys().hasAll(['id', 'name', 'price'])
+        && s.keys().hasOnly(['id', 'name', 'price'])
+        && s.id is string && s.id.size() >= 1 && s.id.size() <= 128
+        && isValidLocalizedMap(s.name, 120)
+        && s.name.az.size() >= 1
+        && s.price is number && s.price >= 0 && s.price <= 100000;
+    }
+
+    function isValidItemSizeList(sizes) {
+      return sizes is list
+        && sizes.size() >= 1
+        && sizes.size() <= 12
+        && isValidItemSize(sizes[0]);
+    }
+
+    function isValidItem(data, restaurantId) {
+      return data.keys().hasAll(['id', 'restaurantId', 'categoryId', 'price', 'available', 'order', 'name', 'imageUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'restaurantId', 'categoryId', 'price', 'hasSizes', 'sizes',
+          'available', 'featured', 'featuredBadge', 'order', 'portion',
+          'name', 'description', 'imageUrl', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.restaurantId == restaurantId
+        && isValidId(data.categoryId)
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && (!('hasSizes' in data) || data.hasSizes is bool)
+        && (!('sizes' in data) || isValidItemSizeList(data.sizes))
+        && (!('hasSizes' in data) || data.hasSizes == false || ('sizes' in data))
+        && data.available is bool
+        && (!('featured' in data) || data.featured is bool)
+        && (!('featuredBadge' in data) || (data.featuredBadge is string && data.featuredBadge in ['', 'chef', 'popular', 'new']))
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('portion' in data) || (data.portion is string && data.portion.size() <= 40))
+        && isValidLocalizedMap(data.name, 140)
+        && data.name.az.size() >= 1
+        && (!('description' in data) || isValidLocalizedMap(data.description, 500))
+        && isValidImageUrl(data.imageUrl, 350000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStory(data, restaurantId) {
+      return data.keys().hasAll(['id', 'restaurantId', 'title', 'caption', 'imageUrl', 'order', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'restaurantId', 'title', 'caption', 'badge', 'ctaLabel',
+          'linkedCategoryId', 'imageUrl', 'order', 'active', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.restaurantId == restaurantId
+        && isValidLocalizedMap(data.title, 80)
+        && data.title.az.size() >= 1
+        && isValidLocalizedMap(data.caption, 280)
+        && (!('badge' in data) || isValidLocalizedMap(data.badge, 32))
+        && (!('ctaLabel' in data) || isValidLocalizedMap(data.ctaLabel, 48))
+        && (!('linkedCategoryId' in data) || isValidOptionalId(data.linkedCategoryId))
+        && isValidImageUrl(data.imageUrl, 350000)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReviewTags(tags) {
+      return tags is list
+        && tags.size() <= 5
+        && tags.hasOnly(['food', 'service', 'speed', 'ambience', 'value']);
+    }
+
+    function isValidReview(data, restaurantId) {
+      return data.keys().hasAll(['id', 'restaurantId', 'rating', 'routedToGoogle', 'comment', 'lang', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'restaurantId', 'rating', 'routedToGoogle', 'tags',
+          'comment', 'tableNumber', 'lang', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.restaurantId == restaurantId
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.routedToGoogle is bool
+        && (!('tags' in data) || isValidReviewTags(data.tags))
+        && data.comment is string && data.comment.size() <= 400
+        && (!('tableNumber' in data) || (data.tableNumber is string && data.tableNumber.size() <= 20))
+        && data.lang in ['az', 'ru', 'en', 'ar']
+        && data.status in ['new', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsMetric(data, restaurantId) {
+      return data.keys().hasAll(['id', 'restaurantId', 'kind', 'count', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'restaurantId', 'kind', 'targetId', 'label', 'count', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.restaurantId == restaurantId
+        && data.kind in ['overview', 'day', 'category', 'item']
+        && (!('targetId' in data) || isValidOptionalId(data.targetId))
+        && (!('label' in data) || (data.label is string && data.label.size() <= 40))
+        && data.count is int && data.count >= 1 && data.count <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDemoRequest(data) {
+      return data.keys().hasAll([
+          'id', 'restaurantName', 'contactName', 'phone', 'planId',
+          'billingCycle', 'note', 'lang', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'restaurantName', 'contactName', 'phone', 'planId',
+          'billingCycle', 'note', 'lang', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.restaurantName is string && data.restaurantName.size() >= 2 && data.restaurantName.size() <= 120
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32
+        && data.planId in ['starter', 'pro', 'premium', 'custom']
+        && data.billingCycle in ['monthly', 'annual']
+        && data.note is string && data.note.size() <= 500
+        && data.lang in ['az', 'ru', 'en']
+        && data.status in ['new', 'contacted', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ─── /admins/{userId} ───────────────────────────────────────────────
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // ─── /superAdminKeys/{keyId} (Active Super Admin key) ───────────────
+    match /superAdminKeys/{keyId} {
+      allow get: if isGoogleAdmin() && keyId == 'primary';
+      allow list: if false;
+      allow create: if (isGoogleAdmin() || isInitialSuperAdminSetup())
+        && keyId == 'primary'
+        && isValidSuperAdminKey(incoming())
+        && incoming().id == 'primary'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && keyId == 'primary'
+        && isValidSuperAdminKey(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['loginName', 'credentialHash', 'sessionKey', 'updatedAt']);
+      allow delete: if isGoogleAdmin() && keyId == 'primary';
+    }
+
+    // ─── /superAdminCredentials/{credentialHash} (Exact hash, no list) ─
+    match /superAdminCredentials/{credentialHash} {
+      allow get: if isValidHexHash(credentialHash);
+      allow list: if false;
+      allow create: if (
+          isAdminWrite() || (
+            isInitialSuperAdminSetup()
+            && getAfter(/databases/$(database)/documents/superAdminKeys/primary).data.credentialHash == credentialHash
+            && getAfter(/databases/$(database)/documents/superAdminKeys/primary).data.sessionKey == incoming().sessionKey
+            && getAfter(/databases/$(database)/documents/superAdminKeys/primary).data.loginName == incoming().loginName
+          )
+        )
+        && isValidHexHash(credentialHash)
+        && isValidSuperAdminCredential(incoming())
+        && incoming().credentialHash == credentialHash
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && isValidHexHash(credentialHash)
+        && isValidSuperAdminCredential(incoming())
+        && incoming().credentialHash == existing().credentialHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['loginName', 'sessionKey', 'updatedAt']);
+      allow delete: if isAdminWrite() && isValidHexHash(credentialHash);
+    }
+
+    // ─── /superAdminAuth/{proofId} (Write-only atomic proof) ────────────
+    match /superAdminAuth/{proofId} {
+      allow get, list: if isGoogleAdmin();
+      allow create, update: if proofId == 'proof'
+        && isValidSuperAdminProof(incoming());
+      allow delete: if isGoogleAdmin();
+    }
+
+    // ─── /superAdminMeta/{docId} (Non-sensitive setup status flag) ──────
+    match /superAdminMeta/{docId} {
+      allow get: if docId == 'status';
+      allow list: if false;
+      allow create: if (isAdminWrite() || isInitialSuperAdminSetup())
+        && docId == 'status'
+        && isValidSuperAdminMeta(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if (isAdminWrite() || isInitialSuperAdminSetup())
+        && docId == 'status'
+        && isValidSuperAdminMeta(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['configured', 'updatedAt']);
+      allow delete: if isGoogleAdmin() && docId == 'status';
+    }
+
+    // ─── /superAdminDirectory/{sessionKey}/restaurants/{restaurantId} ───
+    match /superAdminDirectory/{sessionKey}/restaurants/{restaurantId} {
+      allow get: if isValidId(restaurantId) && (
+        isGoogleAdmin() || isValidSuperAdminSessionKey(sessionKey)
+      );
+      allow list: if isGoogleAdmin() || isValidSuperAdminSessionKey(sessionKey);
+      allow create: if isAdminWrite()
+        && isValidSuperAdminSessionKey(sessionKey)
+        && isValidId(restaurantId)
+        && isValidRestaurant(incoming())
+        && incoming().id == restaurantId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && isValidSuperAdminSessionKey(sessionKey)
+        && isValidId(restaurantId)
+        && isValidRestaurant(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'theme', 'accentColor', 'designConfig', 'loginName',
+          'logoUrl', 'coverUrl', 'address', 'hours', 'weeklyHours', 'wifiName',
+          'wifiPassword', 'aiAssistantEnabled', 'seasonalTheme', 'phone', 'instagram',
+          'serviceChargePercent', 'googleMapsUrl', 'campaignPopup',
+          'active', 'setupCompleted', 'menuImportUsed', 'menuImportCompletedAt',
+          'sessionStartAt', 'sessionExpiresAt', 'paymentConfirmedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdminWrite()
+        && isValidSuperAdminSessionKey(sessionKey)
+        && isValidId(restaurantId);
+    }
+
+    // ─── /users/{userId} (Private PII) ─────────────────────────────────
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'restaurantId', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ─── /slugs/{slug} (Public QR lookup) ───────────────────────────────
+    match /slugs/{slug} {
+      allow get: if isValidSlug(slug);
+      allow list: if false;
+      allow create: if isValidSlug(slug)
+        && isValidSlugMapping(incoming())
+        && incoming().slug == slug
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAuthorizedForRestaurant(incoming().restaurantId);
+      allow update: if isValidSlug(slug)
+        && isValidSlugMapping(incoming())
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAuthorizedForRestaurant(existing().restaurantId)
+        && incoming().restaurantId == existing().restaurantId
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow delete: if isValidSlug(slug)
+        && isAuthorizedForRestaurant(existing().restaurantId);
+    }
+
+    // ─── /restaurantCredentials/{credentialHash} (Exact hash, no list) ──
+    match /restaurantCredentials/{credentialHash} {
+      allow get: if isValidHexHash(credentialHash);
+      allow list: if false;
+      allow create: if isAdminWrite()
+        && isValidHexHash(credentialHash)
+        && isValidRestaurantCredential(incoming())
+        && incoming().credentialHash == credentialHash
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && isValidHexHash(credentialHash)
+        && isValidRestaurantCredential(incoming())
+        && incoming().credentialHash == existing().credentialHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['restaurantId', 'slug', 'loginName', 'sessionKey', 'updatedAt']);
+      allow delete: if isAdminWrite() && isValidHexHash(credentialHash);
+    }
+
+    // ─── /restaurantKeys/{restaurantId} (Admin-only secret storage) ─────
+    match /restaurantKeys/{restaurantId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdminWrite()
+        && isValidId(restaurantId)
+        && isValidRestaurantKey(incoming())
+        && incoming().restaurantId == restaurantId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && isValidId(restaurantId)
+        && isValidRestaurantKey(incoming())
+        && incoming().restaurantId == existing().restaurantId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['sessionKey', 'sessionExpiresAt', 'updatedAt']);
+      allow delete: if isAdminWrite() && isValidId(restaurantId);
+    }
+
+    // ─── /restaurants/{restaurantId} ────────────────────────────────────
+    match /restaurants/{restaurantId} {
+      allow get: if isValidId(restaurantId) && (
+        existing().active == true || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isAdminWrite()
+        && isValidId(restaurantId)
+        && isValidRestaurant(incoming())
+        && incoming().id == restaurantId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(restaurantId)
+        && isValidRestaurant(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdminWrite() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'slug', 'name', 'theme', 'accentColor', 'designConfig', 'loginName',
+            'logoUrl', 'coverUrl', 'address', 'hours', 'weeklyHours', 'wifiName',
+            'wifiPassword', 'aiAssistantEnabled', 'seasonalTheme', 'phone', 'instagram',
+            'serviceChargePercent', 'googleMapsUrl', 'campaignPopup',
+            'active', 'setupCompleted', 'menuImportUsed', 'menuImportCompletedAt',
+            'sessionStartAt', 'sessionExpiresAt', 'paymentConfirmedAt', 'updatedAt'
+          ])) ||
+          (hasValidSessionProof(restaurantId)
+            && (
+              // Action 1: Restaurant profile, design, seasonal theme, Wi-Fi, 7-day hours, AI assistant, service charge, Google Maps & campaign popup updates
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'slug', 'name', 'theme', 'accentColor', 'designConfig', 'seasonalTheme', 'logoUrl',
+                'coverUrl', 'address', 'hours', 'weeklyHours', 'wifiName',
+                'wifiPassword', 'aiAssistantEnabled', 'phone', 'instagram',
+                'serviceChargePercent', 'googleMapsUrl', 'campaignPopup',
+                'setupCompleted', 'updatedAt'
+              ])
+              // Action 2: Complete menu import lock
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'menuImportUsed', 'menuImportCompletedAt', 'updatedAt'
+                ])
+                && incoming().menuImportUsed == true
+                && incoming().menuImportCompletedAt == request.time
+              )
+              // Action 3: Auto-unlock menu import when all folders are deleted
+              || (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'menuImportUsed', 'updatedAt'
+                ])
+                && existing().menuImportUsed == true
+                && incoming().menuImportUsed == false
+              )
+            )
+          )
+        );
+      allow delete: if isAdminWrite() && isValidId(restaurantId);
+
+      // ─── Write-Only Atomic Auth Proof Subcollection ───────────────────
+      match /_auth/{proofId} {
+        allow get, list: if isAdmin();
+        allow create, update: if isValidId(restaurantId)
+          && proofId == 'proof'
+          && isValidAuthProof(incoming(), restaurantId);
+        allow delete: if isAdminWrite();
+      }
+
+      // ─── Categories / Nested Folders Subcollection ────────────────────
+      match /categories/{categoryId} {
+        allow get: if isValidId(restaurantId) && isValidId(categoryId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow list: if isValidId(restaurantId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow create: if isValidId(restaurantId)
+          && isValidId(categoryId)
+          && isValidCategory(incoming(), restaurantId)
+          && incoming().id == categoryId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (!('parentId' in incoming()) || incoming().parentId == '' || (
+            incoming().parentId != categoryId
+            && exists(/databases/$(database)/documents/restaurants/$(restaurantId)/categories/$(incoming().parentId))
+          ))
+          && isAuthorizedForRestaurant(restaurantId);
+        allow update: if isValidId(restaurantId)
+          && isValidId(categoryId)
+          && isValidCategory(incoming(), restaurantId)
+          && incoming().id == existing().id
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (!('parentId' in incoming()) || incoming().parentId == '' || (
+            incoming().parentId != categoryId
+            && exists(/databases/$(database)/documents/restaurants/$(restaurantId)/categories/$(incoming().parentId))
+          ))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['parentId', 'group', 'order', 'name', 'imageUrl', 'updatedAt'])
+          && isAuthorizedForRestaurant(restaurantId);
+        allow delete: if isValidId(restaurantId)
+          && isValidId(categoryId)
+          && isAuthorizedForRestaurant(restaurantId);
+      }
+
+      // ─── Items Subcollection ──────────────────────────────────────────
+      match /items/{itemId} {
+        allow get: if isValidId(restaurantId) && isValidId(itemId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow list: if isValidId(restaurantId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow create: if isValidId(restaurantId)
+          && isValidId(itemId)
+          && isValidItem(incoming(), restaurantId)
+          && incoming().id == itemId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/restaurants/$(restaurantId)/categories/$(incoming().categoryId))
+          && isAuthorizedForRestaurant(restaurantId);
+        allow update: if isValidId(restaurantId)
+          && isValidId(itemId)
+          && isValidItem(incoming(), restaurantId)
+          && incoming().id == existing().id
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/restaurants/$(restaurantId)/categories/$(incoming().categoryId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'categoryId', 'price', 'hasSizes', 'sizes', 'available',
+            'featured', 'featuredBadge', 'order', 'portion', 'name',
+            'description', 'imageUrl', 'updatedAt'
+          ])
+          && isAuthorizedForRestaurant(restaurantId);
+        allow delete: if isValidId(restaurantId)
+          && isValidId(itemId)
+          && isAuthorizedForRestaurant(restaurantId);
+      }
+
+      // ─── Stories Subcollection ────────────────────────────────────────
+      match /stories/{storyId} {
+        allow get: if isValidId(restaurantId) && isValidId(storyId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow list: if isValidId(restaurantId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow create: if isValidId(restaurantId)
+          && isValidId(storyId)
+          && isValidStory(incoming(), restaurantId)
+          && incoming().id == storyId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isAuthorizedForRestaurant(restaurantId);
+        allow update: if isValidId(restaurantId)
+          && isValidId(storyId)
+          && isValidStory(incoming(), restaurantId)
+          && incoming().id == existing().id
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'caption', 'badge', 'ctaLabel', 'linkedCategoryId',
+            'imageUrl', 'order', 'active', 'updatedAt'
+          ])
+          && isAuthorizedForRestaurant(restaurantId);
+        allow delete: if isValidId(restaurantId)
+          && isValidId(storyId)
+          && isAuthorizedForRestaurant(restaurantId);
+      }
+
+      // ─── Customer Reviews Subcollection (Non-PII feedback) ────────────
+      match /reviews/{reviewId} {
+        allow get: if isValidId(restaurantId) && isValidId(reviewId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow list: if isValidId(restaurantId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow create: if isValidId(restaurantId)
+          && isValidId(reviewId)
+          && isValidReview(incoming(), restaurantId)
+          && incoming().id == reviewId
+          && incoming().status == 'new'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRestaurantActive(restaurantId);
+        allow update: if isValidId(restaurantId)
+          && isValidId(reviewId)
+          && isValidReview(incoming(), restaurantId)
+          && incoming().id == existing().id
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().rating == existing().rating
+          && incoming().routedToGoogle == existing().routedToGoogle
+          && incoming().comment == existing().comment
+          && incoming().lang == existing().lang
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && isAuthorizedForRestaurant(restaurantId);
+        allow delete: if isValidId(restaurantId)
+          && isValidId(reviewId)
+          && isAuthorizedForRestaurant(restaurantId);
+      }
+
+      // ─── Menu Analytics Subcollection (Non-PII monotonic counters) ────
+      match /analytics/{metricId} {
+        allow get: if isValidId(restaurantId) && isValidId(metricId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow list: if isValidId(restaurantId) && (
+          isRestaurantActive(restaurantId) || isAdmin()
+        );
+        allow create: if isValidId(restaurantId)
+          && isValidId(metricId)
+          && isValidAnalyticsMetric(incoming(), restaurantId)
+          && incoming().id == metricId
+          && incoming().count == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isRestaurantActive(restaurantId);
+        allow update: if isValidId(restaurantId)
+          && isValidId(metricId)
+          && isValidAnalyticsMetric(incoming(), restaurantId)
+          && incoming().id == existing().id
+          && incoming().restaurantId == existing().restaurantId
+          && incoming().kind == existing().kind
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().count == existing().count + 1
+          && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+          && isRestaurantActive(restaurantId);
+        allow delete: if isValidId(restaurantId)
+          && isValidId(metricId)
+          && isAuthorizedForRestaurant(restaurantId);
+      }
+    }
+
+    // ─── /demoRequests/{requestId} (Public write-only demo leads; Admin-only read) ─
+    match /demoRequests/{requestId} {
+      allow get, list: if isGoogleAdmin();
+      allow create: if isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && incoming().id == requestId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdminWrite()
+        && isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().restaurantName == existing().restaurantName
+        && incoming().contactName == existing().contactName
+        && incoming().phone == existing().phone
+        && incoming().planId == existing().planId
+        && incoming().billingCycle == existing().billingCycle
+        && incoming().note == existing().note
+        && incoming().lang == existing().lang
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdminWrite() && isValidId(requestId);
+    }
+  }
+}

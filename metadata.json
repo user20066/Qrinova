@@ -1,0 +1,6 @@
+{
+  "name": "Çörəkdə Kafe — QR Menyu",
+  "description": "Bakının Ağ Şəhər ərazisində yerləşən Çörəkdə Kafe üçün AZ/EN/RU dil dəstəkli rəqəmsal menyu və çap edilə bilən QR kod platforması.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

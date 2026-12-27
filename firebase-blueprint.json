@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile document for a MenuHub.az user (contains PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted registry document identifying MenuHub.az Super Admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SlugMapping": {
+      "title": "SlugMapping",
+      "description": "Public slug-to-restaurantId mapping for QR code URLs (?menu=slug).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "restaurantId", "ownerId", "createdAt", "updatedAt"]
+    },
+    "RestaurantCredential": {
+      "title": "RestaurantCredential",
+      "description": "Non-listable credential document keyed strictly by SHA-256(AUTH:slug:login:password). Returns sessionKey only when exact credentials match.",
+      "type": "object",
+      "properties": {
+        "credentialHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "loginName": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["credentialHash", "restaurantId", "slug", "loginName", "sessionKey", "createdAt", "updatedAt"]
+    },
+    "RestaurantKey": {
+      "title": "RestaurantKey",
+      "description": "Admin-only private document storing the active 256-bit sessionKey for atomic write verification.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "sessionExpiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["restaurantId", "sessionKey", "createdAt", "updatedAt"]
+    },
+    "AuthProof": {
+      "title": "AuthProof",
+      "description": "Write-only atomic proof document updated alongside restaurant mutations and verified via getAfter().",
+      "type": "object",
+      "properties": {
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionKey", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "A tenant restaurant storefront on MenuHub.az with theme, design studio config, and brand settings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "designConfig": { "type": "object" },
+        "loginName": { "type": "string", "maxLength": 64 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "coverUrl": { "type": "string", "maxLength": 350000 },
+        "address": { "type": "string", "maxLength": 200 },
+        "hours": { "type": "string", "maxLength": 80 },
+        "weeklyHours": { "type": "object" },
+        "wifiName": { "type": "string", "maxLength": 64 },
+        "wifiPassword": { "type": "string", "maxLength": 64 },
+        "aiAssistantEnabled": { "type": "boolean" },
+        "seasonalTheme": {
+          "type": "string",
+          "enum": ["auto", "none", "new_year", "novruz", "halloween", "valentine", "autumn", "spring"]
+        },
+        "phone": { "type": "string", "maxLength": 40 },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "serviceChargePercent": { "type": "number" },
+        "googleMapsUrl": { "type": "string", "maxLength": 400 },
+        "campaignPopup": { "type": "object" },
+        "active": { "type": "boolean" },
+        "setupCompleted": { "type": "boolean" },
+        "menuImportUsed": { "type": "boolean" },
+        "menuImportCompletedAt": { "type": "string", "format": "date-time" },
+        "sessionStartAt": { "type": "string", "format": "date-time" },
+        "sessionExpiresAt": { "type": "string", "format": "date-time" },
+        "paymentConfirmedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "slug", "name", "theme", "accentColor", "active", "setupCompleted", "createdAt", "updatedAt"]
+    },
+    "MenuCategory": {
+      "title": "MenuCategory",
+      "description": "A multilingual menu folder or nested subfolder belonging to a restaurant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "group": { "type": "string", "enum": ["kitchen", "bar"] },
+        "order": { "type": "number" },
+        "name": { "type": "object" },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "group", "order", "name", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A multilingual dish or beverage belonging to a restaurant folder or subfolder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "price": { "type": "number" },
+        "hasSizes": { "type": "boolean" },
+        "sizes": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+              "name": { "type": "object" },
+              "price": { "type": "number" }
+            },
+            "required": ["id", "name", "price"]
+          }
+        },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "featuredBadge": { "type": "string", "enum": ["", "chef", "popular", "new"] },
+        "order": { "type": "number" },
+        "portion": { "type": "string", "maxLength": 40 },
+        "name": { "type": "object" },
+        "description": { "type": "object" },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "categoryId", "price", "available", "order", "name", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "MenuStory": {
+      "title": "MenuStory",
+      "description": "A restaurant story slide shown as a ring at the top of the public QR menu.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "object" },
+        "caption": { "type": "object" },
+        "badge": { "type": "object" },
+        "ctaLabel": { "type": "object" },
+        "linkedCategoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "title", "caption", "imageUrl", "order", "active", "createdAt", "updatedAt"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Non-PII guest rating and improvement feedback submitted from the public QR menu.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "routedToGoogle": { "type": "boolean" },
+        "tags": { "type": "array" },
+        "comment": { "type": "string", "maxLength": 400 },
+        "tableNumber": { "type": "string", "maxLength": 20 },
+        "lang": { "type": "string", "enum": ["az", "ru", "en", "ar"] },
+        "status": { "type": "string", "enum": ["new", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "rating", "routedToGoogle", "comment", "lang", "status", "createdAt", "updatedAt"]
+    },
+    "MenuAnalyticsMetric": {
+      "title": "MenuAnalyticsMetric",
+      "description": "Non-PII monotonic view counter for menu overview, daily visits, categories, and items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["overview", "day", "category", "item"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "label": { "type": "string", "maxLength": 40 },
+        "count": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "kind", "count", "createdAt", "updatedAt"]
+    },
+    "SuperAdminKey": {
+      "title": "SuperAdminKey",
+      "description": "Google-Admin-only private document storing the active 256-bit Super Admin sessionKey and credential hash reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^primary$" },
+        "loginName": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "credentialHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "loginName", "credentialHash", "sessionKey", "createdAt", "updatedAt"]
+    },
+    "SuperAdminCredential": {
+      "title": "SuperAdminCredential",
+      "description": "Non-listable Super Admin credential verification document keyed strictly by PBKDF2-SHA256(login, password).",
+      "type": "object",
+      "properties": {
+        "credentialHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "loginName": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["credentialHash", "loginName", "sessionKey", "createdAt", "updatedAt"]
+    },
+    "SuperAdminAuthProof": {
+      "title": "SuperAdminAuthProof",
+      "description": "Write-only atomic proof document written alongside Super Admin mutations and verified via getAfter().",
+      "type": "object",
+      "properties": {
+        "sessionKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionKey", "updatedAt"]
+    },
+    "SuperAdminMeta": {
+      "title": "SuperAdminMeta",
+      "description": "Non-sensitive status flag indicating whether Super Admin login/password access has been activated.",
+      "type": "object",
+      "properties": {
+        "configured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["configured", "updatedAt"]
+    },
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Incoming demo and package inquiry submitted from the Qrinova presentation website (contains contact PII, readable only by Super Admin).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 32 },
+        "planId": { "type": "string", "enum": ["starter", "pro", "premium", "custom"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "lang": { "type": "string", "enum": ["az", "ru", "en"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "restaurantName",
+        "contactName",
+        "phone",
+        "planId",
+        "billingCycle",
+        "note",
+        "lang",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner profiles (PII isolated to owner or Super Admin)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted Super Admin registry."
+    },
+    "/superAdminKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/SuperAdminKey" },
+      "description": "Google-Admin-only active Super Admin session key for atomic write and directory verification."
+    },
+    "/superAdminCredentials/{credentialHash}": {
+      "schema": { "$ref": "#/entities/SuperAdminCredential" },
+      "description": "Non-listable Super Admin credential lookup keyed by PBKDF2-SHA256 hash of login and password."
+    },
+    "/superAdminAuth/{proofId}": {
+      "schema": { "$ref": "#/entities/SuperAdminAuthProof" },
+      "description": "Write-only atomic proof doc checked via getAfter() during password-authenticated Super Admin mutations."
+    },
+    "/superAdminMeta/{docId}": {
+      "schema": { "$ref": "#/entities/SuperAdminMeta" },
+      "description": "Public non-sensitive status doc indicating whether Super Admin password login is configured."
+    },
+    "/superAdminDirectory/{sessionKey}/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Key-gated Super Admin restaurant directory accessible only with the active 256-bit Super Admin sessionKey."
+    },
+    "/slugs/{slug}": {
+      "schema": { "$ref": "#/entities/SlugMapping" },
+      "description": "Public slug lookup table mapping ?menu=slug to restaurantId."
+    },
+    "/restaurantCredentials/{credentialHash}": {
+      "schema": { "$ref": "#/entities/RestaurantCredential" },
+      "description": "Non-listable credential verification docs keyed by SHA-256 of slug+login+password."
+    },
+    "/restaurantKeys/{restaurantId}": {
+      "schema": { "$ref": "#/entities/RestaurantKey" },
+      "description": "Admin-only private active session keys for atomic batch verification."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Tenant restaurant storefronts with theme, colors, design studio config, and contact metadata."
+    },
+    "/restaurants/{restaurantId}/_auth/{proofId}": {
+      "schema": { "$ref": "#/entities/AuthProof" },
+      "description": "Write-only atomic proof doc checked by getAfter() during restaurant mutations."
+    },
+    "/restaurants/{restaurantId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/MenuCategory" },
+      "description": "Restaurant menu folders and nested subfolders (AZ/RU/EN/AR)."
+    },
+    "/restaurants/{restaurantId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Restaurant menu items (AZ/RU/EN/AR, pricing, ingredients, featured highlights, availability, photos)."
+    },
+    "/restaurants/{restaurantId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/MenuStory" },
+      "description": "Restaurant visual Story slides displayed as rings above the public QR menu."
+    },
+    "/restaurants/{restaurantId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Non-PII guest ratings and private improvement feedback (1-3 stars to admin, 4-5 stars logged with Google Maps routing)."
+    },
+    "/restaurants/{restaurantId}/analytics/{metricId}": {
+      "schema": { "$ref": "#/entities/MenuAnalyticsMetric" },
+      "description": "Monotonic non-PII menu view counters (overview, daily, category, and item views)."
+    },
+    "/demoRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DemoRequest" },
+      "description": "Incoming demo and pricing inquiries submitted via the Qrinova presentation website (write-only for public, readable only by Super Admin)."
+    }
+  }
+}

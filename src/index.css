@@ -1,0 +1,716 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-obsidian: #0E0D0C;
+  --color-espresso: #161412;
+  --color-espresso-light: #1D1A17;
+  --color-hairline: #2A2520;
+  --color-hairline-soft: #221E1A;
+  --color-ivory: #F3EFE8;
+  --color-stone: #A8A095;
+  --color-stone-dim: #7C7469;
+  --color-brass: #C9A46B;
+  --color-brass-hover: #D6B581;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0E0D0C;
+    color: #F3EFE8;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0E0D0C;
+    color: #F3EFE8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes loginFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes loginMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes loginMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes loginGlowDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(16px, -12px, 0) scale(1.08);
+    opacity: 0.68;
+  }
+}
+
+@keyframes loginErrorShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40% {
+    transform: translate3d(6px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  80% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+@keyframes pageTransitionIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes viewFadeSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuSlideForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuSlideBack {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(52px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuSlideRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-52px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuFadeReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuStaggerItem {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawerSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.login-fade-up {
+  opacity: 0;
+  animation: loginFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.page-transition-in {
+  animation: pageTransitionIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.view-fade-slide {
+  animation: viewFadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-slide-forward {
+  animation: menuSlideForward 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.menu-slide-back {
+  animation: menuSlideBack 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.menu-slide-left {
+  animation: menuSlideLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.menu-slide-right {
+  animation: menuSlideRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.menu-fade-reveal {
+  animation: menuFadeReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.menu-stagger-item {
+  opacity: 0;
+  animation: menuStaggerItem 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-section-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 420px;
+}
+
+.modal-backdrop-in {
+  animation: modalBackdropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-sheet-in {
+  animation: modalSheetIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.drawer-slide-in {
+  animation: drawerSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.login-marquee-left {
+  animation: loginMarqueeLeft 44s linear infinite;
+  will-change: transform;
+}
+
+.login-marquee-right {
+  animation: loginMarqueeRight 48s linear infinite;
+  will-change: transform;
+}
+
+.login-glow-drift {
+  animation: loginGlowDrift 14s ease-in-out infinite;
+}
+
+.login-error-shake {
+  animation: loginErrorShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes qrinovaLedSweep {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+.qrinova-led-sweep {
+  animation: qrinovaLedSweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes seasonalFrameSweepX {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonalCornerGlow {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.seasonal-frame-sweep {
+  animation: seasonalFrameSweepX 7.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-frame-sweep-delay {
+  animation: seasonalFrameSweepX 7.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: -3.7s;
+  will-change: transform, opacity;
+}
+
+.seasonal-corner-glow {
+  animation: seasonalCornerGlow 5.6s ease-in-out infinite;
+}
+
+@keyframes seasonalLightBreathe {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.84);
+  }
+  42% {
+    opacity: 0.96;
+    transform: scale(1.24);
+  }
+  68% {
+    opacity: 0.56;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes seasonalBranchBreeze {
+  0%,
+  100% {
+    transform: rotate(-2.4deg) translate3d(0px, 0px, 0);
+  }
+  32% {
+    transform: rotate(2.6deg) translate3d(1.2px, 0.8px, 0);
+  }
+  62% {
+    transform: rotate(-0.9deg) translate3d(-0.6px, 0.4px, 0);
+  }
+  82% {
+    transform: rotate(1.7deg) translate3d(0.7px, 0.2px, 0);
+  }
+}
+
+@keyframes seasonalPendulumSwing {
+  0%,
+  100% {
+    transform: rotate(-3.8deg);
+  }
+  50% {
+    transform: rotate(3.8deg);
+  }
+}
+
+@keyframes seasonalBatFloat {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(2px, -3px, 0) rotate(4deg);
+  }
+}
+
+@keyframes seasonalPumpkinFlicker {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  52% {
+    opacity: 0.82;
+    transform: scale(0.99);
+  }
+  76% {
+    opacity: 0.97;
+    transform: scale(1.03);
+  }
+}
+
+.seasonal-twinkle-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonalLightBreathe 2.8s ease-in-out infinite;
+}
+
+.seasonal-twinkle-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonalLightBreathe 3.5s ease-in-out -1.3s infinite;
+}
+
+.seasonal-twinkle-c {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonalLightBreathe 3.1s ease-in-out -2.2s infinite;
+}
+
+.seasonal-breeze-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: seasonalBranchBreeze 5.4s ease-in-out infinite;
+}
+
+.seasonal-breeze-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: seasonalBranchBreeze 6.7s ease-in-out -2.1s infinite;
+}
+
+.seasonal-breeze-c {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: seasonalBranchBreeze 7.6s ease-in-out -4.3s infinite;
+}
+
+.seasonal-breeze-side-a {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: seasonalBranchBreeze 5.8s ease-in-out -0.8s infinite;
+}
+
+.seasonal-breeze-side-b {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: seasonalBranchBreeze 7.1s ease-in-out -3.1s infinite;
+}
+
+.seasonal-sway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: seasonalPendulumSwing 4.6s ease-in-out infinite;
+}
+
+.seasonal-sway-alt {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: seasonalPendulumSwing 5.5s ease-in-out -2.4s infinite;
+}
+
+.seasonal-bat-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonalBatFloat 4.2s ease-in-out infinite;
+}
+
+.seasonal-pumpkin-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonalPumpkinFlicker 3.2s ease-in-out infinite;
+}
+
+.seasonal-garland-side-right {
+  transform: scaleX(-1);
+}
+
+.seasonal-garland-bottom {
+  transform: scaleY(-1);
+}
+
+@keyframes seasonalSparkleBank {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  28% {
+    opacity: 0.96;
+  }
+  52% {
+    opacity: 0.64;
+  }
+  78% {
+    opacity: 0.94;
+  }
+}
+
+/* Pure opacity animation on 3 grouped light banks: smooth balanced sparkle on BOTH iPhone Safari & desktop with zero VRAM bloat */
+.seasonal-light-bank-a {
+  animation: seasonalSparkleBank 2.7s ease-in-out infinite;
+}
+
+.seasonal-light-bank-b {
+  animation: seasonalSparkleBank 3.2s ease-in-out -1.1s infinite;
+}
+
+.seasonal-light-bank-c {
+  animation: seasonalSparkleBank 2.95s ease-in-out -1.9s infinite;
+}
+
+@media (min-width: 768px) {
+  .seasonal-garland-dark .seasonal-garland-top,
+  .seasonal-garland-dark .seasonal-garland-bottom {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.38));
+  }
+  .seasonal-garland-light .seasonal-garland-top,
+  .seasonal-garland-light .seasonal-garland-bottom {
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.14));
+  }
+  .seasonal-garland-dark .seasonal-garland-side {
+    filter: drop-shadow(2px 2px 6px rgba(0, 0, 0, 0.36));
+  }
+  .seasonal-garland-light .seasonal-garland-side {
+    filter: drop-shadow(1px 2px 4px rgba(15, 23, 42, 0.12));
+  }
+  .seasonal-light-bank-a,
+  .seasonal-light-bank-b,
+  .seasonal-light-bank-c {
+    filter: drop-shadow(0 0 2.5px rgba(255, 224, 130, 0.55));
+  }
+}
+
+@keyframes seasonalMobileGarlandBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(1.4px, 1.0px, 0);
+  }
+}
+
+@keyframes seasonalMobileSideRightBreathe {
+  0%,
+  100% {
+    transform: scaleX(-1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleX(-1) translate3d(1.2px, 1.0px, 0);
+  }
+}
+
+@keyframes seasonalMobileBottomBreathe {
+  0%,
+  100% {
+    transform: scaleY(-1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleY(-1) translate3d(-1.4px, 1.0px, 0);
+  }
+}
+
+/* On mobile/iOS Safari, keep all 3 golden light sparkle banks vividly twinkling while consolidating branch movement to 4 lightweight GPU layers */
+@media (max-width: 767px) {
+  .seasonal-breeze-a,
+  .seasonal-breeze-b,
+  .seasonal-breeze-c,
+  .seasonal-breeze-side-a,
+  .seasonal-breeze-side-b,
+  .seasonal-sway,
+  .seasonal-sway-alt,
+  .seasonal-twinkle-a,
+  .seasonal-twinkle-b,
+  .seasonal-twinkle-c,
+  .seasonal-bat-float,
+  .seasonal-pumpkin-glow {
+    animation: none !important;
+  }
+
+  .seasonal-garland-top {
+    animation: seasonalMobileGarlandBreathe 5.8s ease-in-out infinite;
+  }
+
+  .seasonal-garland-bottom {
+    animation: seasonalMobileBottomBreathe 6.2s ease-in-out -2.2s infinite;
+  }
+
+  .seasonal-garland-side {
+    animation: seasonalMobileGarlandBreathe 6.4s ease-in-out -1.8s infinite;
+  }
+
+  .seasonal-garland-side-right {
+    animation: seasonalMobileSideRightBreathe 6.4s ease-in-out -3.2s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-twinkle-a,
+  .seasonal-twinkle-b,
+  .seasonal-twinkle-c,
+  .seasonal-light-bank-a,
+  .seasonal-light-bank-b,
+  .seasonal-light-bank-c,
+  .seasonal-breeze-a,
+  .seasonal-breeze-b,
+  .seasonal-breeze-c,
+  .seasonal-breeze-side-a,
+  .seasonal-breeze-side-b,
+  .seasonal-sway,
+  .seasonal-sway-alt,
+  .seasonal-bat-float,
+  .seasonal-pumpkin-glow,
+  .seasonal-frame-sweep,
+  .seasonal-frame-sweep-delay,
+  .seasonal-garland-top,
+  .seasonal-garland-bottom,
+  .seasonal-garland-side,
+  .seasonal-garland-side-right {
+    animation: none !important;
+  }
+}
+
+.qr-print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A6 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0E0D0C !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .qr-print-target,
+  .qr-print-target * {
+    visibility: visible !important;
+  }
+
+  .qr-print-target {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .qr-print-card {
+    box-shadow: none !important;
+    border-radius: 12px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

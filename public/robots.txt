@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /menu/
+Disallow: /api/
+Disallow: /admin
+
+Sitemap: https://qrinova.az/sitemap.xml

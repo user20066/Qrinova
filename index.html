@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="az" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/qrinova-favicon.svg" />
+    <link rel="canonical" href="https://qrinova.az/" />
+    <title>Qrinova — Restoranlar üçün Rəqəmsal QR Menyu</title>
+    <meta
+      name="description"
+      content="Restoran və kafelər üçün 4 dilli (AZ/RU/EN/AR) rəqəmsal QR menyu, Story, ağıllı rəy sistemi, statistika və masa QR kodları — qrinova.az."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Qrinova" />
+    <meta property="og:url" content="https://qrinova.az/" />
+    <meta property="og:title" content="Qrinova — Restoranlar üçün Rəqəmsal QR Menyu" />
+    <meta
+      property="og:description"
+      content="Restoran və kafelər üçün 4 dilli (AZ/RU/EN/AR) rəqəmsal QR menyu, Story, ağıllı rəy sistemi, statistika və masa QR kodları — qrinova.az."
+    />
+    <meta property="og:image" content="https://qrinova.az/qrinova-logo.jpg" />
+    <meta property="og:locale" content="az_AZ" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_AE" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Qrinova — Restoranlar üçün Rəqəmsal QR Menyu" />
+    <meta
+      name="twitter:description"
+      content="Restoran və kafelər üçün 4 dilli (AZ/RU/EN/AR) rəqəmsal QR menyu, Story, ağıllı rəy sistemi, statistika və masa QR kodları — qrinova.az."
+    />
+    <meta name="twitter:image" content="https://qrinova.az/qrinova-logo.jpg" />
+    <meta name="theme-color" content="#0E0D0C" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Qrinova",
+            "url": "https://qrinova.az/",
+            "logo": "https://qrinova.az/qrinova-icon.jpg"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Qrinova",
+            "url": "https://qrinova.az/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "All",
+            "inLanguage": ["az", "ru", "en", "ar"],
+            "description": "Restoran və kafelər üçün 4 dilli (AZ/RU/EN/AR) rəqəmsal QR menyu, Hekayələr (Story), ağıllı rəy sistemi, statistika və masa QR kod generatoru."
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    class="bg-[#0E0D0C] text-[#F3EFE8] antialiased selection:bg-[#C9A46B]/30 selection:text-[#F3EFE8]"
+    style="margin:0;min-height:100vh;background-color:#0E0D0C;color:#F3EFE8;"
+  >
+    <div id="root">
+      <div
+        id="qrinova-boot-splash"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:#0E0D0C;color:#F3EFE8;"
+      >
+        <div
+          style="font-family:'Outfit',system-ui,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;"
+        >
+          <span style="color:#D8B25C;">Qr</span>inova
+        </div>
+        <p id="qrinova-boot-status" style="margin-top:10px;font-size:13px;color:#A8A095;">
+          Yüklənir...
+        </p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        function showBootError(msg) {
+          if (window.__QRINOVA_MOUNTED__) return;
+          var el = document.getElementById('qrinova-boot-status');
+          if (!el) return;
+          el.style.color = '#FDA4AF';
+          el.style.maxWidth = '360px';
+          el.style.lineHeight = '1.5';
+          el.textContent = 'Səhifə yüklənərkən xəta baş verdi: ' + (msg || 'naməlum xəta');
+        }
+        window.addEventListener('error', function (e) {
+          showBootError(e && e.message ? e.message : 'Script error');
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Load error';
+          showBootError(reason);
+        });
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

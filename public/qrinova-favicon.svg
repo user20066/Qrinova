@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="qrinovaGold" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DE92"/>
+      <stop offset="50%" stop-color="#D4AF55"/>
+      <stop offset="100%" stop-color="#A87A24"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0B0A09"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="url(#qrinovaGold)" stroke-opacity="0.32" stroke-width="1.5"/>
+  <!-- Top-left QR finder -->
+  <path d="M12 12H24V16H16V24H12V12Z" fill="url(#qrinovaGold)"/>
+  <rect x="18" y="18" width="4.5" height="4.5" rx="0.8" fill="url(#qrinovaGold)"/>
+  <!-- Top-right QR finder -->
+  <path d="M52 12H40V16H48V24H52V12Z" fill="url(#qrinovaGold)"/>
+  <rect x="41.5" y="18" width="4.5" height="4.5" rx="0.8" fill="url(#qrinovaGold)"/>
+  <!-- Bottom-left QR finder -->
+  <path d="M12 52H24V48H16V40H12V52Z" fill="url(#qrinovaGold)"/>
+  <rect x="18" y="41.5" width="4.5" height="4.5" rx="0.8" fill="url(#qrinovaGold)"/>
+  <!-- Minimalist geometric Q monogram -->
+  <circle cx="32" cy="32" r="13.5" stroke="url(#qrinovaGold)" stroke-width="4.2"/>
+  <path d="M35.5 35.5L50 50" stroke="url(#qrinovaGold)" stroke-width="4.8" stroke-linecap="round"/>
+</svg>
