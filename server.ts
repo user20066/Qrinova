@@ -3049,6 +3049,11 @@ async function startServer() {
         res.redirect(302, `/menu/${encodeURIComponent(cleanSlug)}${buildSafeMenuQuerySuffix(req)}`);
         return;
       }
+      const hostname = req.hostname.toLowerCase();
+      if (hostname === 'qrinova.online' || hostname === 'www.qrinova.online') {
+        res.redirect(302, '/login');
+        return;
+      }
       if (IS_UNIFIED_MODE) {
         const siteDir = resolveStandaloneSiteDir();
         if (siteDir) {
